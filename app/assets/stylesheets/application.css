@@ -1,10 +1,106 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+/* Estilos base según los wireframes (escala de grises) */
+
+:root {
+  --ink: #111827;
+  --mid: #4b5563;
+  --soft: #9ca3af;
+  --line: #d1d5db;
+  --hair: #e5e7eb;
+  --bg: #f3f4f6;
+  --page: #f9fafb;
+  --white: #ffffff;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --ok: #065f46;
+  --ok-bg: #ecfdf5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+a { color: inherit; }
+h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 600; }
+p { margin: 0; }
+
+/* Barra superior */
+.navbar {
+  display: flex; justify-content: space-between; align-items: center;
+  height: 64px; padding: 0 32px;
+  background: var(--white); border-bottom: 1px solid var(--hair);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; text-decoration: none; }
+.logo { width: 28px; height: 28px; border-radius: 6px; background: var(--line); display: inline-block; }
+.nav-links { display: flex; align-items: center; gap: 24px; }
+.nav-links a:not(.btn) { color: var(--mid); text-decoration: none; }
+.nav-links a:not(.btn):hover { color: var(--ink); }
+.nav-links form { margin: 0; }
+
+/* Utilidades */
+.muted { color: var(--mid); }
+.hint { color: var(--soft); font-size: 13px; }
+.lead { font-size: 17px; color: var(--mid); }
+.actions { display: flex; gap: 12px; align-items: center; }
+
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 20px; border-radius: 8px; border: 1px solid var(--ink);
+  background: var(--ink); color: var(--white);
+  font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.btn:hover { opacity: .88; }
+.btn-secondary { background: var(--white); color: var(--ink); border-color: var(--soft); }
+.btn-sm { padding: 8px 14px; }
+.btn-lg { padding: 13px 24px; font-size: 15px; }
+
+/* Tarjetas */
+.card { background: var(--white); border: 1px solid var(--hair); border-radius: 12px; padding: 28px 32px; }
+
+/* Avisos */
+.flash-wrap { max-width: 720px; margin: 16px auto 0; padding: 0 24px; }
+.flash { padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+.flash-notice { background: var(--ok-bg); color: var(--ok); }
+.flash-alert { background: var(--danger-bg); color: var(--danger); }
+
+/* Home */
+.hero { display: flex; align-items: center; gap: 56px; padding: 56px 64px; background: var(--white); }
+.hero-text { flex: 1; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.hero h1 { font-size: 44px; line-height: 1.15; }
+.tag { padding: 6px 12px; border-radius: 14px; background: var(--bg); color: var(--mid); font-size: 12px; font-weight: 500; }
+.placeholder {
+  flex: 1; min-height: 340px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg);
+  display: grid; place-items: center; color: var(--mid); font-size: 13px;
+  background-image:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--line), transparent calc(50% + 1px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--line), transparent calc(50% + 1px));
+}
+.placeholder span { background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; }
+.section { padding: 40px 64px; }
+.section h2 { font-size: 24px; margin-bottom: 24px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.steps .card { display: flex; flex-direction: column; gap: 12px; }
+.steps h3 { font-size: 18px; }
+.steps p { color: var(--mid); font-size: 14px; }
+.step-number {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line);
+  display: grid; place-items: center; font-weight: 600;
+}
+.cta-band { display: flex; justify-content: space-between; align-items: center; padding: 28px 64px; background: var(--bg); }
+.cta-band h2 { font-size: 20px; margin-bottom: 4px; }
+
+@media (max-width: 800px) {
+  .hero { flex-direction: column; padding: 32px 24px; }
+  .hero h1 { font-size: 32px; }
+  .steps { grid-template-columns: 1fr; }
+  .section, .cta-band { padding-left: 24px; padding-right: 24px; }
+  .cta-band { flex-direction: column; gap: 16px; align-items: flex-start; }
+  .navbar { padding: 0 16px; }
+  .nav-links { gap: 12px; }
+}

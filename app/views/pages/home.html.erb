@@ -1,3 +1,44 @@
-<h1>Travel Planner</h1>
+<section class="hero">
+  <div class="hero-text">
+    <span class="tag">Planificador con IA</span>
+    <h1>Planea tu próximo viaje con ayuda de la IA</h1>
+    <p class="lead">Cuéntale tu destino, días, presupuesto e intereses y recibe 3 opciones con itinerario y costo estimado.</p>
+    <div class="actions">
+      <%= link_to "Crear cuenta gratis", new_user_registration_path, class: "btn btn-primary btn-lg" %>
+      <%= link_to "Iniciar sesión", new_user_session_path, class: "btn btn-secondary btn-lg" %>
+    </div>
+    <p class="hint">Sin tarjeta. Guarda tus viajes favoritos en tu cuenta.</p>
+  </div>
+  <div class="placeholder">
+    <span>Vista previa: chat con 3 opciones de viaje</span>
+  </div>
+</section>
 
-<p>Plan your next adventure with artificial intelligence.</p>
+<section class="section">
+  <h2>Cómo funciona</h2>
+  <div class="steps">
+    <article class="card">
+      <span class="step-number">1</span>
+      <h3>Cuéntale tu viaje</h3>
+      <p>Escribe destino, días, presupuesto e intereses en el chat.</p>
+    </article>
+    <article class="card">
+      <span class="step-number">2</span>
+      <h3>Compara 3 opciones</h3>
+      <p>Cada una trae itinerario día por día y costo estimado.</p>
+    </article>
+    <article class="card">
+      <span class="step-number">3</span>
+      <h3>Guarda tu favorito</h3>
+      <p>Elige una opción y encuéntrala siempre en Mis viajes.</p>
+    </article>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div>
+    <h2>¿Listo para tu próximo viaje?</h2>
+    <p class="hint">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>
+  </div>
+  <%= link_to "Crear cuenta gratis", new_user_registration_path, class: "btn btn-primary btn-lg" %>
+</section>

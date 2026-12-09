@@ -1,29 +1,39 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <title><%= content_for(:title) || "Travel Planner" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Travel Planner">
-    <meta name="mobile-web-app-capable" content="yes">
-    <%= csrf_meta_tags %>
-    <%= csp_meta_tag %>
+<html lang="es">
+<head>
+  <title>Travel Planner IA</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body>
+  <header class="navbar">
+    <%= link_to root_path, class: "brand" do %>
+      <span class="logo"></span>
+      <span>Travel Planner IA</span>
+    <% end %>
 
-    <%= yield :head %>
+    <nav class="nav-links">
+      <% if user_signed_in? %>
+        <%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete, class: "btn btn-secondary btn-sm" %>
+      <% else %>
+        <%= link_to "Iniciar sesión", new_user_session_path %>
+        <%= link_to "Registrarse", new_user_registration_path, class: "btn btn-primary btn-sm" %>
+      <% end %>
+    </nav>
+  </header>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+  <% if notice.present? || alert.present? %>
+    <div class="flash-wrap">
+      <% if notice.present? %><p class="flash flash-notice"><%= notice %></p><% end %>
+      <% if alert.present? %><p class="flash flash-alert"><%= alert %></p><% end %>
+    </div>
+  <% end %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
-  </head>
-
-  <body>
+  <main>
     <%= yield %>
-  </body>
+  </main>
+</body>
 </html>
