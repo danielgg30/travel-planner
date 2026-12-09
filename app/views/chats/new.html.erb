@@ -1,0 +1,12 @@
+<section class="chat-start">
+  <h1>¿A dónde quieres viajar?</h1>
+  <p class="muted">Cuéntame destino, días, presupuesto e intereses y te propongo 3 opciones con itinerario y costo estimado.</p>
+
+  <%= form_with url: chats_path, class: "form prompt-form" do %>
+    <%= text_area_tag :content, nil, rows: 4, autofocus: true,
+          placeholder: "Ej: 5 días en Oaxaca, presupuesto de $800 USD, me gustan la comida y la cultura" %>
+    <%= submit_tag "Generar opciones", class: "btn btn-lg" %>
+  <% end %>
+
+  <p class="hint">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>
+</section>

@@ -1,0 +1,19 @@
+<section class="chat">
+  <div class="chat-header">
+    <%= link_to "← Nuevo viaje", new_chat_path %>
+    <h1><%= @chat.title %></h1>
+  </div>
+
+  <div class="messages">
+    <% @messages.each do |message| %>
+      <%= render message %>
+    <% end %>
+  </div>
+
+  <%= form_with url: chat_messages_path(@chat), class: "form message-form" do %>
+    <%= text_area_tag :content, nil, rows: 2, placeholder: "Pide ajustes: otro destino, menos presupuesto, más días..." %>
+    <%= submit_tag "Enviar", class: "btn" %>
+  <% end %>
+
+  <p class="hint">Los costos son estimaciones y pueden variar.</p>
+</section>
