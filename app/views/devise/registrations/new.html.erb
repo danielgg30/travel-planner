@@ -1,0 +1,41 @@
+<section class="auth">
+  <div class="card auth-card">
+    <div>
+      <h1>Crea tu cuenta</h1>
+      <p class="muted">Guarda tus viajes favoritos y encuéntralos cuando quieras.</p>
+    </div>
+
+    <% if resource.errors.any? %>
+      <div class="flash flash-alert">
+        <ul>
+          <% resource.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "form" }) do |f| %>
+      <div class="field">
+        <%= f.label :email, "Correo electrónico" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "tu@correo.com" %>
+      </div>
+
+      <div class="field">
+        <%= f.label :password, "Contraseña" %>
+        <%= f.password_field :password, autocomplete: "new-password", placeholder: "Mínimo #{@minimum_password_length || 6} caracteres" %>
+      </div>
+
+      <div class="field">
+        <%= f.label :password_confirmation, "Confirma tu contraseña" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", placeholder: "Repite tu contraseña" %>
+      </div>
+
+      <%= f.submit "Crear cuenta", class: "btn btn-block" %>
+    <% end %>
+
+    <p class="auth-alt">
+      ¿Ya tienes cuenta? <%= link_to "Inicia sesión", new_user_session_path %>
+    </p>
+  </div>
+</section>

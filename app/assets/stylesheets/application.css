@@ -104,3 +104,26 @@ p { margin: 0; }
   .navbar { padding: 0 16px; }
   .nav-links { gap: 12px; }
 }
+
+/* Formularios */
+.form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .check label { font-size: 13px; font-weight: 500; color: var(--mid); }
+.field input[type="email"],
+.field input[type="password"],
+.field input[type="text"],
+.field input[type="number"] {
+  padding: 11px 14px; border: 1px solid var(--line); border-radius: 8px;
+  font: inherit; font-size: 14px; background: var(--white); color: var(--ink);
+}
+.field input:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+.check { display: flex; align-items: center; gap: 8px; }
+.btn-block { width: 100%; }
+.flash ul { margin: 0; padding-left: 18px; }
+
+/* Registro e inicio de sesión */
+.auth { display: grid; place-items: start center; padding: 56px 24px; }
+.auth-card { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 20px; }
+.auth-card h1 { font-size: 26px; margin-bottom: 4px; }
+.auth-alt { text-align: center; font-size: 14px; color: var(--mid); }
+.auth-alt a { color: var(--ink); font-weight: 500; }
