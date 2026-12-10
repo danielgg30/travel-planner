@@ -17,6 +17,7 @@
 
     <nav class="nav-links">
       <% if user_signed_in? %>
+        <%= link_to "Nuevo viaje", new_chat_path %>
         <%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete, class: "btn btn-secondary btn-sm" %>
       <% else %>
         <%= link_to "Iniciar sesión", new_user_session_path %>

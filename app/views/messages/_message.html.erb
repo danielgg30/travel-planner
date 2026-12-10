@@ -1,0 +1,4 @@
+<div class="message message-<%= message.role %>">
+  <span class="message-author"><%= message.role == "user" ? "Tú" : "Travel Planner IA" %></span>
+  <div class="message-body"><%= simple_format(message.content) %></div>
+</div>
