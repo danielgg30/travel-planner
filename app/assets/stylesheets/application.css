@@ -154,3 +154,9 @@ textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-colo
 .message-body p:last-child { margin-bottom: 0; }
 .message-form { flex-direction: row; align-items: flex-end; }
 .message-form textarea { flex: 1; }
+
+/* Guardar viaje */
+.save-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.save-label { font-size: 12px; font-weight: 500; color: var(--mid); }
+.save-card { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 20px; }
+.save-card h1 { font-size: 26px; margin-bottom: 4px; }

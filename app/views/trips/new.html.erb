@@ -1,0 +1,48 @@
+<section class="auth">
+  <div class="card save-card">
+    <div>
+      <h1>Guardar este viaje</h1>
+      <p class="muted">Revisa los datos antes de guardarlo.</p>
+    </div>
+
+    <% if @trip.errors.any? %>
+      <div class="flash flash-alert">
+        <ul>
+          <% @trip.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @trip, url: trips_path, class: "form" do |f| %>
+      <%= hidden_field_tag :chat_id, @chat.id %>
+
+      <div class="field">
+        <%= f.label :title, "Nombre del viaje" %>
+        <%= f.text_field :title %>
+      </div>
+
+      <div class="field">
+        <%= f.label :destination, "Destino" %>
+        <%= f.text_field :destination, placeholder: "Ej: Oaxaca, México", autofocus: true %>
+      </div>
+
+      <div class="field">
+        <%= f.label :estimated_cost, "Costo estimado (USD)" %>
+        <%= f.number_field :estimated_cost, min: 0, step: "any" %>
+        <span class="hint">Es una estimación y puede cambiar. Verifícala antes de reservar.</span>
+      </div>
+
+      <div class="field">
+        <%= f.label :itinerary, "Itinerario" %>
+        <%= f.text_area :itinerary, rows: 10 %>
+      </div>
+
+      <div class="actions">
+        <%= f.submit "Guardar viaje", class: "btn" %>
+        <%= link_to "Cancelar", chat_path(@chat), class: "btn btn-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</section>

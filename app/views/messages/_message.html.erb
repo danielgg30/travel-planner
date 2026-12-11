@@ -1,4 +1,15 @@
 <div class="message message-<%= message.role %>">
   <span class="message-author"><%= message.role == "user" ? "Tú" : "Travel Planner IA" %></span>
   <div class="message-body"><%= simple_format(message.content) %></div>
+
+  <% options = message.trip_options %>
+  <% if options.any? %>
+    <div class="save-options">
+      <span class="save-label">¿Te gustó alguna?</span>
+      <% options.each_with_index do |option, index| %>
+        <%= link_to "Guardar opción #{index + 1}", new_trip_path(message_id: message.id, option: index),
+              class: "btn btn-secondary btn-sm", title: option.title %>
+      <% end %>
+    </div>
+  <% end %>
 </div>
