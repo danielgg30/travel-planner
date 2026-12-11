@@ -1,0 +1,30 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Mis viajes</h1>
+      <p class="hint">Los costos son estimaciones. Verifícalos antes de reservar.</p>
+    </div>
+    <%= link_to "Nuevo viaje", new_chat_path, class: "btn" %>
+  </div>
+
+  <% if @trips.any? %>
+    <div class="trips-grid">
+      <% @trips.each do |trip| %>
+        <article class="card trip-card">
+          <h2><%= trip.title %></h2>
+          <p class="muted"><%= trip.destination %></p>
+          <div class="trip-meta">
+            <span class="trip-cost"><%= trip_cost(trip) %></span>
+            <%= link_to "Ver detalle", trip_path(trip), class: "btn btn-secondary btn-sm" %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="card empty">
+      <h2>Aún no has guardado viajes</h2>
+      <p class="muted">Pídele opciones a la IA y guarda la que más te guste.</p>
+      <%= link_to "Planear un viaje", new_chat_path, class: "btn" %>
+    </div>
+  <% end %>
+</section>
