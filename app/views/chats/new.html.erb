@@ -5,7 +5,7 @@
   <%= form_with url: chats_path, class: "form prompt-form" do %>
     <%= text_area_tag :content, nil, rows: 4, autofocus: true,
           placeholder: "Ej: 5 días en Oaxaca, presupuesto de $800 USD, me gustan la comida y la cultura" %>
-    <%= submit_tag "Generar opciones", class: "btn btn-lg" %>
+    <%= submit_tag "Generar opciones", class: "btn btn-lg", data: { turbo_submits_with: "Generando opciones..." } %>
   <% end %>
 
   <p class="hint">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>

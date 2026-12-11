@@ -68,3 +68,5 @@ end
 gem "devise", "~> 5.0"
 
 gem "ruby_llm", "~> 2.2"
+
+gem "dotenv-rails", groups: [:development, :test]
