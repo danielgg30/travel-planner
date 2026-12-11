@@ -1,7 +1,7 @@
 class TripAssistant
   class Error < StandardError; end
 
-  MODEL = ENV.fetch("OPENAI_MODEL", "gpt-4o-mini")
+  MODEL = ENV.fetch("GEMINI_MODEL", "gemini-4-hydrogen")
 
   SYSTEM_PROMPT = <<~PROMPT
     Eres Travel Planner IA, un asistente que ayuda a planear viajes.
@@ -32,7 +32,7 @@ class TripAssistant
     last = messages.pop
     raise Error, "No hay un mensaje del usuario que responder" unless last&.role == "user"
 
-    llm = RubyLLM.chat(model: MODEL)
+    llm = RubyLLM.chat(model: MODEL, provider: :gemini, assume_model_exists: true)
     llm.with_instructions(SYSTEM_PROMPT)
 
     # Conversación previa, para que la IA recuerde lo que ya se habló.
