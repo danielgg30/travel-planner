@@ -9,8 +9,13 @@ class MessagesController < ApplicationController
     end
 
     chat.messages.create!(role: "user", content: content)
-    chat.messages.create!(role: "assistant", content: TripAssistant.new(chat).reply)
 
-    redirect_to chat
+    begin
+      chat.messages.create!(role: "assistant", content: TripAssistant.new(chat).reply)
+      redirect_to chat
+    rescue TripAssistant::Error => e
+      Rails.logger.error("TripAssistant: #{e.message}")
+      redirect_to chat, alert: "No pudimos generar opciones. Intenta de nuevo."
+    end
   end
 end
