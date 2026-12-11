@@ -1,4 +1,12 @@
 class TripsController < ApplicationController
+  def index
+    @trips = current_user.trips.order(created_at: :desc)
+  end
+
+  def show
+    @trip = current_user.trips.find(params[:id])
+  end
+
   def new
     message = find_message
     option = message.trip_options.fetch(params[:option].to_i) { raise ActiveRecord::RecordNotFound }
@@ -16,10 +24,15 @@ class TripsController < ApplicationController
     @trip = current_user.trips.new(trip_params)
 
     if @trip.save
-      redirect_to chat_path(@chat), notice: "¡Viaje guardado!"
+      redirect_to trip_path(@trip), notice: "¡Viaje guardado!"
     else
       render :new, status: :unprocessable_entity
     end
+  end
+
+  def destroy
+    current_user.trips.find(params[:id]).destroy
+    redirect_to trips_path, notice: "Viaje eliminado.", status: :see_other
   end
 
   private

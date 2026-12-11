@@ -11,5 +11,5 @@ Rails.application.routes.draw do
     resources :messages, only: [:create]
   end
 
-  resources :trips, only: [:new, :create]
+  resources :trips, only: [:index, :show, :new, :create, :destroy]
 end

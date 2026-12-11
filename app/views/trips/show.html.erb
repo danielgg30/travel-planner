@@ -1,0 +1,25 @@
+<section class="page trip-detail">
+  <%= link_to "← Mis viajes", trips_path, class: "back-link" %>
+
+  <div class="card">
+    <div class="page-header">
+      <div>
+        <h1><%= @trip.title %></h1>
+        <p class="muted"><%= @trip.destination %></p>
+      </div>
+      <span class="trip-cost"><%= trip_cost(@trip) %></span>
+    </div>
+
+    <h2 class="section-title">Itinerario</h2>
+    <div class="itinerary"><%= simple_format(@trip.itinerary) %></div>
+
+    <p class="hint">El costo es una estimación y puede cambiar. Verifícalo antes de reservar.</p>
+
+    <div class="actions">
+      <%= link_to "Volver", trips_path, class: "btn btn-secondary" %>
+      <%= button_to "Eliminar viaje", trip_path(@trip), method: :delete,
+            form: { data: { turbo_confirm: "¿Eliminar este viaje? No se puede deshacer." } },
+            class: "btn btn-secondary" %>
+    </div>
+  </div>
+</section>

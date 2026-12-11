@@ -160,3 +160,21 @@ textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-colo
 .save-label { font-size: 12px; font-weight: 500; color: var(--mid); }
 .save-card { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 20px; }
 .save-card h1 { font-size: 26px; margin-bottom: 4px; }
+
+/* Mis viajes */
+.page { max-width: 960px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; gap: 24px; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.page-header h1 { font-size: 28px; }
+.trips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.trip-card { display: flex; flex-direction: column; gap: 10px; }
+.trip-card h2 { font-size: 18px; }
+.trip-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; }
+.trip-cost { font-weight: 600; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 56px 24px; text-align: center; }
+
+/* Detalle del viaje */
+.back-link { color: var(--mid); text-decoration: none; font-size: 14px; }
+.trip-detail .card { display: flex; flex-direction: column; gap: 18px; }
+.section-title { font-size: 18px; }
+.itinerary p { margin: 0 0 10px; }
+.actions form { margin: 0; }
