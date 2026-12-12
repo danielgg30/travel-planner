@@ -3,15 +3,9 @@ require "timeout"
 class TripAssistant
   class Error < StandardError; end
 
-  MODEL = ENV.fetch(
-    "IA_MODEL",
-    Rails.env.development? ? "llama3.2:1b" : "gemini-2.5-flash"
-  ).freeze
-
-  PROVIDER = ENV.fetch(
-    "IA_PROVIDER",
-    Rails.env.development? ? "ollama" : "gemini"
-  ).freeze
+  # Toda la app usa Gemini. No hay fallback a IA local.
+  MODEL = ENV.fetch("GEMINI_MODEL", "gemini-2.5-flash").freeze
+  PROVIDER = :gemini
 
   # Tiempo máximo (segundos) que el worker espera por una respuesta de la IA.
   # Evita que un worker de Solid Queue quede bloqueado indefinidamente.
@@ -46,7 +40,7 @@ class TripAssistant
     last = messages.pop
     raise Error, "No hay un mensaje del usuario que responder" unless last&.role == "user"
 
-    llm = RubyLLM.chat(model: MODEL, provider: PROVIDER.to_sym, assume_model_exists: true)
+    llm = RubyLLM.chat(model: MODEL, provider: PROVIDER, assume_model_exists: true)
     llm.with_instructions(SYSTEM_PROMPT)
 
     # Conversación previa, para que la IA recuerde lo que ya se habló.

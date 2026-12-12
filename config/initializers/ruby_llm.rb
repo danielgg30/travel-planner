@@ -1,8 +1,8 @@
 RubyLLM.configure do |config|
-  if Rails.env.development?
-    config.ollama_api_base = ENV.fetch("OLLAMA_API_BASE", "http://localhost:11434/v1")
-    config.ollama_api_key = ENV.fetch("OLLAMA_API_KEY", nil)
-  else
-    config.gemini_api_key = ENV.fetch("GEMINI_API_KEY", nil)
-  end
+  # Gemini es el único proveedor de IA de la app.
+  config.gemini_api_key = ENV["GEMINI_API_KEY"]
+end
+
+if Rails.env.production? && ENV["GEMINI_API_KEY"].blank?
+  Rails.logger.warn("GEMINI_API_KEY no está configurada: las respuestas de IA fallarán.")
 end
