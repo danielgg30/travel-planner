@@ -1,12 +1,29 @@
-<section class="chat-start">
-  <h1>¿A dónde quieres viajar?</h1>
-  <p class="muted">Cuéntame destino, días, presupuesto e intereses y te propongo 3 opciones con itinerario y costo estimado.</p>
+<section class="chat-start py-4 py-md-5 bg-light">
+  <div class="container px-3 px-md-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10 col-xl-9">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+              <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-20 px-3 py-2 rounded-pill d-inline-block mb-3">
+                Planificador con IA
+              </span>
+              <h1 class="h3 fw-bold mb-2">¿A dónde quieres viajar?</h1>
+              <p class="text-muted mb-0">Cuéntame destino, días, presupuesto e intereses y te propongo 3 opciones con itinerario y costo estimado.</p>
+            </div>
 
-  <%= form_with url: chats_path, class: "form prompt-form" do %>
-    <%= text_area_tag :content, nil, rows: 4, autofocus: true,
-          placeholder: "Ej: 5 días en Oaxaca, presupuesto de $800 USD, me gustan la comida y la cultura" %>
-    <%= submit_tag "Generar opciones", class: "btn btn-lg", data: { turbo_submits_with: "Generando opciones..." } %>
-  <% end %>
+            <%= form_with url: chats_path, class: "form prompt-form" do %>
+              <%= text_area_tag :content, nil, rows: 5, autofocus: true, class: "form-control form-control-lg",
+                    placeholder: "Ej: 5 días en Oaxaca, presupuesto de $15000 MXN, me gustan la comida y la cultura" %>
+              <div class="d-grid mt-4">
+                <%= submit_tag "Generar opciones", class: "btn btn-primary btn-lg w-100", data: { turbo_submits_with: "Generando opciones..." } %>
+              </div>
+            <% end %>
 
-  <p class="hint">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>
+            <p class="hint mt-4 text-muted small">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>

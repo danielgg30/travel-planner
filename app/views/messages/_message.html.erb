@@ -1,15 +1,19 @@
-<div class="message message-<%= message.role %>">
-  <span class="message-author"><%= message.role == "user" ? "Tú" : "Travel Planner IA" %></span>
-  <div class="message-body"><%= simple_format(message.content) %></div>
+<div class="message message-<%= message.role %> mb-3">
+  <div class="d-flex <%= message.role == "user" ? "justify-content-end" : "justify-content-start" %>">
+    <div class="<%= message.role == "user" ? "bg-primary text-white" : "bg-light border" %> p-3 rounded-3" style="max-width: 95%; max-width: calc(100% - 2rem);">
+      <span class="message-author d-block small text-opacity-75 mb-1"><%= message.role == "user" ? "Tú" : "Travel Planner IA" %></span>
+      <div class="message-body"><%= simple_format(message.content) %></div>
 
-  <% options = message.trip_options %>
-  <% if options.any? %>
-    <div class="save-options">
-      <span class="save-label">¿Te gustó alguna?</span>
-      <% options.each_with_index do |option, index| %>
-        <%= link_to "Guardar opción #{index + 1}", new_trip_path(message_id: message.id, option: index),
-              class: "btn btn-secondary btn-sm", title: option.title %>
+      <% options = message.trip_options %>
+      <% if options.any? %>
+        <div class="save-options mt-3">
+          <span class="save-label small text-muted d-block mb-2">¿Te gustó alguna?</span>
+          <% options.each_with_index do |option, index| %>
+            <%= link_to "Guardar opción #{index + 1}", new_trip_path(message_id: message.id, option: index),
+                  class: "btn btn-outline-secondary btn-sm w-100 w-md-auto me-2 mb-2", title: option.title %>
+          <% end %>
+        </div>
       <% end %>
     </div>
-  <% end %>
+  </div>
 </div>

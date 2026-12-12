@@ -7,35 +7,57 @@
   <%= csp_meta_tag %>
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-  <header class="navbar">
-    <%= link_to root_path, class: "brand" do %>
-      <span class="logo"></span>
-      <span>Travel Planner IA</span>
-    <% end %>
-
-    <nav class="nav-links">
-      <% if user_signed_in? %>
-        <%= link_to "Nuevo viaje", new_chat_path %>
-        <%= link_to "Mis viajes", trips_path %>
-        <%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete, class: "btn btn-secondary btn-sm" %>
-      <% else %>
-        <%= link_to "Iniciar sesión", new_user_session_path %>
-        <%= link_to "Registrarse", new_user_registration_path, class: "btn btn-primary btn-sm" %>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container px-3 px-md-4">
+      <%= link_to root_path, class: "navbar-brand" do %>
+        Travel Planner IA
       <% end %>
-    </nav>
-  </header>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <% if user_signed_in? %>
+            <li class="nav-item">
+              <%= link_to "Nuevo viaje", new_chat_path, class: "nav-link" %>
+            </li>
+            <li class="nav-item">
+              <%= link_to "Mis viajes", trips_path, class: "nav-link" %>
+            </li>
+          <% end %>
+        </ul>
+        <ul class="navbar-nav">
+          <% if user_signed_in? %>
+            <li class="nav-item">
+              <%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete, class: "btn btn-outline-light btn-sm" %>
+            </li>
+          <% else %>
+            <li class="nav-item">
+              <%= link_to "Iniciar sesión", new_user_session_path, class: "btn btn-outline-light btn-sm" %>
+            </li>
+            <li class="nav-item">
+              <%= link_to "Registrarse", new_user_registration_path, class: "btn btn-primary btn-sm ms-2" %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </nav>
 
   <% if notice.present? || alert.present? %>
-    <div class="flash-wrap">
-      <% if notice.present? %><p class="flash flash-notice"><%= notice %></p><% end %>
-      <% if alert.present? %><p class="flash flash-alert"><%= alert %></p><% end %>
+    <div class="container px-3 px-md-4 mt-3">
+      <% if notice.present? %><div class="alert alert-success alert-dismissible fade show"><%= notice %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% end %>
+      <% if alert.present? %><div class="alert alert-danger alert-dismissible fade show"><%= alert %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% end %>
     </div>
   <% end %>
 
-  <main>
+  <main class="container px-3 px-md-4 mt-4 mt-md-5">
     <%= yield %>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

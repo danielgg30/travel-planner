@@ -1,41 +1,35 @@
-<section class="auth">
-  <div class="card auth-card">
-    <div>
-      <h1>Crea tu cuenta</h1>
-      <p class="muted">Guarda tus viajes favoritos y encuéntralos cuando quieras.</p>
+<section class="py-4 py-md-5">
+  <div class="container px-3 px-md-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-6 col-md-8">
+        <div class="card shadow-sm">
+          <div class="card-body p-3 p-md-5">
+            <h1 class="card-title mb-3">Crea tu cuenta</h1>
+            <p class="card-text text-muted mb-4">Guarda tus viajes favoritos y encuéntralos cuando quieras.</p>
+
+            <% if resource.errors.any? %>
+              <div class="alert alert-danger">
+                <ul class="mb-0">
+                  <% resource.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+
+            <%= simple_form_for resource, as: resource_name, url: registration_path(resource_name), html: { class: "form" } do |f| %>
+              <%= f.input :email, label: "Correo electrónico", placeholder: "tu@correo.com", input_html: { autofocus: true, autocomplete: "email" } %>
+              <%= f.input :password, label: "Contraseña", placeholder: "Mínimo #{@minimum_password_length || 6} caracteres", input_html: { autocomplete: "new-password" } %>
+              <%= f.input :password_confirmation, label: "Confirma tu contraseña", placeholder: "Repite tu contraseña", input_html: { autocomplete: "new-password" } %>
+              <%= f.button :submit, "Crear cuenta", class: "btn btn-primary w-100" %>
+            <% end %>
+
+            <p class="auth-alt mt-3 text-muted">
+              ¿Ya tienes cuenta? <%= link_to "Inicia sesión", new_user_session_path %>
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <% if resource.errors.any? %>
-      <div class="flash flash-alert">
-        <ul>
-          <% resource.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
-
-    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "form" }) do |f| %>
-      <div class="field">
-        <%= f.label :email, "Correo electrónico" %>
-        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "tu@correo.com" %>
-      </div>
-
-      <div class="field">
-        <%= f.label :password, "Contraseña" %>
-        <%= f.password_field :password, autocomplete: "new-password", placeholder: "Mínimo #{@minimum_password_length || 6} caracteres" %>
-      </div>
-
-      <div class="field">
-        <%= f.label :password_confirmation, "Confirma tu contraseña" %>
-        <%= f.password_field :password_confirmation, autocomplete: "new-password", placeholder: "Repite tu contraseña" %>
-      </div>
-
-      <%= f.submit "Crear cuenta", class: "btn btn-block" %>
-    <% end %>
-
-    <p class="auth-alt">
-      ¿Ya tienes cuenta? <%= link_to "Inicia sesión", new_user_session_path %>
-    </p>
   </div>
 </section>

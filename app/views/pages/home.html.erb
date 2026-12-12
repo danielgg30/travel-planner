@@ -1,44 +1,70 @@
-<section class="hero">
-  <div class="hero-text">
-    <span class="tag">Planificador con IA</span>
-    <h1>Planea tu próximo viaje con ayuda de la IA</h1>
-    <p class="lead">Cuéntale tu destino, días, presupuesto e intereses y recibe 3 opciones con itinerario y costo estimado.</p>
-    <div class="actions">
-      <%= link_to "Crear cuenta gratis", new_user_registration_path, class: "btn btn-primary btn-lg" %>
-      <%= link_to "Iniciar sesión", new_user_session_path, class: "btn btn-secondary btn-lg" %>
+<section class="hero py-4 py-md-5 bg-light">
+  <div class="container px-3 px-md-4">
+    <div class="row align-items-center text-center text-md-start">
+      <div class="col-12 col-lg-6 hero-text mb-4 mb-md-0">
+        <span class="tag badge bg-primary">Planificador con IA</span>
+        <h1 class="display-5 fw-bold mb-3">Planea tu próximo viaje con ayuda de la IA</h1>
+        <p class="lead mb-4">Cuéntale tu destino, días, presupuesto e intereses y recibe 3 opciones con itinerario y costo estimado.</p>
+        <div class="actions d-flex flex-column flex-md-row gap-2">
+          <%= link_to "Crear cuenta gratis", new_user_registration_path, class: "btn btn-primary w-100 w-md-auto btn-lg" %>
+          <%= link_to "Iniciar sesión", new_user_session_path, class: "btn btn-outline-secondary w-100 w-md-auto btn-lg" %>
+        </div>
+        <p class="hint mt-3 text-muted">Sin tarjeta. Guarda tus viajes favoritos en tu cuenta.</p>
+      </div>
+      <div class="col-12 col-lg-6 placeholder">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body text-center py-4 py-md-5">
+            <span class="text-muted">Vista previa: chat con 3 opciones de viaje</span>
+          </div>
+        </div>
+      </div>
     </div>
-    <p class="hint">Sin tarjeta. Guarda tus viajes favoritos en tu cuenta.</p>
-  </div>
-  <div class="placeholder">
-    <span>Vista previa: chat con 3 opciones de viaje</span>
   </div>
 </section>
 
-<section class="section">
-  <h2>Cómo funciona</h2>
-  <div class="steps">
-    <article class="card">
-      <span class="step-number">1</span>
-      <h3>Cuéntale tu viaje</h3>
-      <p>Escribe destino, días, presupuesto e intereses en el chat.</p>
-    </article>
-    <article class="card">
-      <span class="step-number">2</span>
-      <h3>Compara 3 opciones</h3>
-      <p>Cada una trae itinerario día por día y costo estimado.</p>
-    </article>
-    <article class="card">
-      <span class="step-number">3</span>
-      <h3>Guarda tu favorito</h3>
-      <p>Elige una opción y encuéntrala siempre en Mis viajes.</p>
-    </article>
+<section class="section py-4 py-md-5">
+  <div class="container px-3 px-md-4">
+    <h2 class="section-title h3 text-center mb-5">Cómo funciona</h2>
+    <div class="row g-4">
+      <div class="col-12 col-md-4">
+        <article class="card h-100 shadow-sm">
+          <div class="card-body text-center">
+            <span class="step-number badge bg-primary">1</span>
+            <h3 class="card-title">Cuéntale tu viaje</h3>
+            <p>Escribe destino, días, presupuesto e intereses en el chat.</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-md-4">
+        <article class="card h-100 shadow-sm">
+          <div class="card-body text-center">
+            <span class="step-number badge bg-primary">2</span>
+            <h3 class="card-title">Compara 3 opciones</h3>
+            <p>Cada una trae itinerario día por día y costo estimado.</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-md-4">
+        <article class="card h-100 shadow-sm">
+          <div class="card-body text-center">
+            <span class="step-number badge bg-primary">3</span>
+            <h3 class="card-title">Guarda tu favorito</h3>
+            <p>Elige una opción y encuéntrala siempre en Mis viajes.</p>
+          </div>
+        </article>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="cta-band">
-  <div>
-    <h2>¿Listo para tu próximo viaje?</h2>
-    <p class="hint">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>
+<section class="cta-band py-4 py-md-5 bg-primary text-white">
+  <div class="container px-3 px-md-4 text-center">
+    <div class="row">
+      <div class="col-12 col-lg-8 mx-auto">
+        <h2>¿Listo para tu próximo viaje?</h2>
+        <p class="hint">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>
+        <%= link_to "Crear cuenta gratis", new_user_registration_path, class: "btn btn-light w-100 w-md-auto btn-lg mt-3" %>
+      </div>
+    </div>
   </div>
-  <%= link_to "Crear cuenta gratis", new_user_registration_path, class: "btn btn-primary btn-lg" %>
 </section>

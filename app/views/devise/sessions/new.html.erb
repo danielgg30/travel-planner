@@ -1,33 +1,29 @@
-<section class="auth">
-  <div class="card auth-card">
-    <div>
-      <h1>Inicia sesión</h1>
-      <p class="muted">Entra para planear y guardar tus viajes.</p>
-    </div>
+<section class="py-4 py-md-5">
+  <div class="container px-3 px-md-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-6 col-md-8">
+        <div class="card shadow-sm">
+          <div class="card-body p-3 p-md-5">
+            <h1 class="card-title mb-3">Inicia sesión</h1>
+            <p class="card-text text-muted mb-4">Entra para planear y guardar tus viajes.</p>
 
-    <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "form" }) do |f| %>
-      <div class="field">
-        <%= f.label :email, "Correo electrónico" %>
-        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "tu@correo.com" %>
-      </div>
+            <%= simple_form_for resource, as: resource_name, url: session_path(resource_name), html: { class: "form" } do |f| %>
+              <%= f.input :email, label: "Correo electrónico", placeholder: "tu@correo.com", input_html: { autofocus: true, autocomplete: "email" } %>
+              <%= f.input :password, label: "Contraseña", placeholder: "Tu contraseña", input_html: { autocomplete: "current-password" } %>
 
-      <div class="field">
-        <%= f.label :password, "Contraseña" %>
-        <%= f.password_field :password, autocomplete: "current-password", placeholder: "Tu contraseña" %>
-      </div>
+              <% if devise_mapping.rememberable? %>
+                <%= f.input :remember_me, as: :boolean, label: "Mantener sesión iniciada", wrapper: :boolean, label_html: { class: "form-check-label" } %>
+              <% end %>
 
-      <% if devise_mapping.rememberable? %>
-        <div class="check">
-          <%= f.check_box :remember_me %>
-          <%= f.label :remember_me, "Mantener sesión iniciada" %>
+              <%= f.button :submit, "Iniciar sesión", class: "btn btn-primary w-100" %>
+            <% end %>
+
+            <p class="auth-alt mt-3 text-muted">
+              ¿No tienes cuenta? <%= link_to "Regístrate", new_user_registration_path %>
+            </p>
+          </div>
         </div>
-      <% end %>
-
-      <%= f.submit "Iniciar sesión", class: "btn btn-block" %>
-    <% end %>
-
-    <p class="auth-alt">
-      ¿No tienes cuenta? <%= link_to "Regístrate", new_user_registration_path %>
-    </p>
+      </div>
+    </div>
   </div>
 </section>

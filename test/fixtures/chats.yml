@@ -2,14 +2,8 @@
 
 one:
   user: one
-  destination: MyString
-  budget: 9.99
-  days: 1
-  interests: MyText
+  title: MyString
 
 two:
   user: two
-  destination: MyString
-  budget: 9.99
-  days: 1
-  interests: MyText
+  title: MyString

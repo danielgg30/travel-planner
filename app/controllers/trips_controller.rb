@@ -20,8 +20,9 @@ class TripsController < ApplicationController
   end
 
   def create
-    @chat = current_user.chats.find(params[:chat_id])
+    @chat = current_user.chats.find(params[:trip][:chat_id] || params[:chat_id])
     @trip = current_user.trips.new(trip_params)
+    @trip.chat = @chat
 
     if @trip.save
       redirect_to trip_path(@trip), notice: "¡Viaje guardado!"
