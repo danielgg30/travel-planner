@@ -5,7 +5,7 @@
         <h1 class="h3 mb-0">Mis viajes</h1>
         <p class="hint text-muted mb-0">Los costos son estimaciones. Verifícalos antes de reservar.</p>
       </div>
-      <%= link_to "Nuevo viaje", new_chat_path, class: "btn btn-primary w-100 w-md-auto" %>
+      <%= link_to "Nuevo viaje", new_chat_path, class: "btn btn-primary" %>
     </div>
 
     <% if @trips.any? %>
@@ -32,5 +32,7 @@
         <%= link_to "Planear un viaje", new_chat_path, class: "btn btn-primary w-100 w-md-auto mt-3" %>
       </div>
     <% end %>
+
+    <%= render "shared/pagination", pagination: @trips_pagination %>
   </div>
 </section>

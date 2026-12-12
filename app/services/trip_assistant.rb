@@ -1,12 +1,16 @@
 class TripAssistant
   class Error < StandardError; end
 
+  MAX_RETRIES = 3
+  RETRY_BASE_DELAY = 1 # segundo
+  LLM_TIMEOUT = 30 # segundos
+
   def provider
     ENV.fetch("IA_PROVIDER", "ollama")
   end
 
   def model
-    ENV.fetch("IA_MODEL", provider == "gemini" ? "gemini-2.5-flash" : "llama3.2:1b")
+    ENV.fetch("IA_MODEL", provider == "gemini" ? "gemini-3.5-flash-lite" : "llama3.2:1b")
   end
 
   SYSTEM_PROMPT = <<~PROMPT
@@ -44,7 +48,11 @@ class TripAssistant
     # Conversación previa, para que la IA recuerde lo que ya se habló.
     messages.each { |message| llm.add_message(role: message.role.to_sym, content: message.content) }
 
-    text = llm.ask(last.content).content.to_s
+    text = with_retries do
+      Timeout.timeout(LLM_TIMEOUT) do
+        llm.ask(last.content).content.to_s
+      end
+    end
     raise Error, "La IA respondió vacío" if text.blank?
 
     # Sanitizar formato markdown no deseado (defensa en profundidad;
@@ -61,6 +69,24 @@ class TripAssistant
   end
 
   private
+
+  def with_retries
+    retries = 0
+    begin
+      yield
+    rescue RubyLLM::Error, RubyLLM::ConfigurationError, Faraday::Error, Timeout::Error => e
+      retries += 1
+      if retries <= MAX_RETRIES
+        sleep(calculate_delay(retries))
+        retry
+      end
+      raise Error, e.message
+    end
+  end
+
+  def calculate_delay(retry_number)
+    RETRY_BASE_DELAY * (2 ** (retry_number - 1))
+  end
 
   def sanitize_markdown(text)
     text

@@ -1,0 +1,26 @@
+<% if pagination && pagination[:total_pages] > 1 %>
+  <nav aria-label="Paginación" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <% if pagination[:prev_page] %>
+        <%= link_to "Anterior", url_for(page: pagination[:prev_page]), class: "page-link" %>
+      <% else %>
+        <span class="page-link disabled">Anterior</span>
+      <% end %>
+
+      <% pagination[:total_pages].times do |i| %>
+        <% page_num = i + 1 %>
+        <% if page_num == pagination[:current_page] %>
+          <li class="page-item active"><span class="page-link"><%= page_num %></span></li>
+        <% else %>
+          <%= link_to page_num, url_for(page: page_num), class: "page-link" %>
+        <% end %>
+      <% end %>
+
+      <% if pagination[:next_page] %>
+        <%= link_to "Siguiente", url_for(page: pagination[:next_page]), class: "page-link" %>
+      <% else %>
+        <span class="page-link disabled">Siguiente</span>
+      <% end %>
+    </ul>
+  </nav>
+<% end %>

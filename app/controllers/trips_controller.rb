@@ -1,6 +1,10 @@
 class TripsController < ApplicationController
+  include Paginatable
+
   def index
-    @trips = current_user.trips.order(created_at: :desc)
+    pagination = paginate(current_user.trips.order(created_at: :desc))
+    @trips = pagination[:records]
+    @trips_pagination = pagination
   end
 
   def show

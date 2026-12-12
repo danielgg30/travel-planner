@@ -1,9 +1,12 @@
 class ChatsController < ApplicationController
+  include Paginatable
+
   def new
+    @message_form = MessageForm.new
   end
 
   def create
-    content = params[:content].to_s.strip
+    content = params[:message_form]&.[](:content).to_s.strip
 
     if content.blank?
       redirect_to new_chat_path, alert: "Cuéntanos qué viaje quieres planear."
@@ -24,6 +27,9 @@ class ChatsController < ApplicationController
 
   def show
     @chat = current_user.chats.find(params[:id])
-    @messages = @chat.messages.order(:created_at)
+    pagination = paginate(@chat.messages.order(created_at: :desc))
+    @messages = pagination[:records]
+    @messages_pagination = pagination
+    @message_form = MessageForm.new
   end
 end

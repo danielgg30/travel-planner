@@ -29,7 +29,7 @@ class ChatFlowTest < ActionDispatch::IntegrationTest
     # 2. Envía su petición de viaje
     assert_difference "Chat.count", 1 do
       assert_difference "Message.count", 2 do
-        post chats_path, params: { content: "Quiero viajar a Oaxaca 3 días con presupuesto de $15000" }
+        post chats_path, params: { message_form: { content: "Quiero viajar a Oaxaca 3 días con presupuesto de $15000" } }
       end
     end
 

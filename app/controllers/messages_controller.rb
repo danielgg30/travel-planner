@@ -1,7 +1,7 @@
 class MessagesController < ApplicationController
   def create
     chat = current_user.chats.find(params[:chat_id])
-    content = params[:content].to_s.strip
+    content = params[:message_form]&.[](:content).to_s.strip
 
     if content.blank?
       redirect_to chat, alert: "Escribe un mensaje."

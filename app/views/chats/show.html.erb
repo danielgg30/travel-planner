@@ -7,16 +7,20 @@
           <h1 class="h4 mb-0"><%= @chat.title %></h1>
         </div>
 
+        <%= render "shared/pagination", pagination: @messages_pagination %>
+
         <div class="messages mb-4">
           <% @messages.each do |message| %>
             <%= render message %>
           <% end %>
         </div>
 
-        <%= form_with url: chat_messages_path(@chat), class: "form message-form" do %>
+        <%= simple_form_for @message_form, url: chat_messages_path(@chat), html: { class: "form message-form" } do |f| %>
           <div class="d-flex flex-column flex-md-row gap-2">
-            <%= text_area_tag :content, nil, rows: 2, class: "form-control w-100 w-md-auto flex-fill", placeholder: "Pide ajustes: otro destino, menos presupuesto, más días..." %>
-            <button class="btn btn-primary w-100 w-md-auto" type="submit">Enviar</button>
+            <%= f.input :content, as: :text, label: false,
+                  placeholder: "Pide ajustes: otro destino, menos presupuesto, más días...",
+                  input_html: { rows: 2, class: "flex-fill" } %>
+            <%= f.button :submit, "Enviar", class: "btn btn-primary w-100 w-md-auto" %>
           </div>
         <% end %>
 

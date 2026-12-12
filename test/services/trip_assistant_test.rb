@@ -1,5 +1,6 @@
 require "test_helper"
 require "ostruct"
+require "faraday"
 
 class TripAssistantTest < ActiveSupport::TestCase
   def setup
@@ -56,7 +57,7 @@ class TripAssistantTest < ActiveSupport::TestCase
 
   test "uses gemini provider and IA_MODEL when IA_PROVIDER is gemini" do
     captured = nil
-    with_env("IA_PROVIDER" => "gemini", "IA_MODEL" => "gemini-2.5-flash") do
+    with_env("IA_PROVIDER" => "gemini", "IA_MODEL" => "gemini-3.5-flash-lite") do
       RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
         captured = { model: model, provider: provider, assume_model_exists: assume_model_exists }
         TripAssistantTest.build_fake_llm
@@ -65,7 +66,7 @@ class TripAssistantTest < ActiveSupport::TestCase
       TripAssistant.new(@chat).reply
 
       assert_equal "gemini", captured[:provider]
-      assert_equal "gemini-2.5-flash", captured[:model]
+      assert_equal "gemini-3.5-flash-lite", captured[:model]
       assert_equal false, captured[:assume_model_exists]
     end
   end
@@ -132,6 +133,77 @@ class TripAssistantTest < ActiveSupport::TestCase
       assert result.include?("Playa")
       assert result.include?("Montaña")
       assert result.include?("Ciudad")
+    end
+  end
+
+  test "retries when LLM call fails and succeeds on second attempt" do
+    with_env("IA_PROVIDER" => "ollama", "IA_MODEL" => "mimo-v2.6:latest") do
+      call_count = 0
+      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
+        llm = Object.new
+        llm.define_singleton_method(:with_instructions) { |*| }
+        llm.define_singleton_method(:add_message) { |*| }
+        llm.define_singleton_method(:ask) do |*|
+          call_count += 1
+          if call_count == 1
+            raise Faraday::Error.new("conexión rechazada")
+          end
+          OpenStruct.new(content: <<~CONTENT)
+            Opción 1: Playa (aprox. $1000 MXN)
+            Día 1: descanso.
+
+            Opción 2: Montaña (aprox. $2000 MXN)
+            Día 1: senderismo.
+
+            Opción 3: Ciudad (aprox. $1500 MXN)
+            Día 1: museo.
+
+            Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
+          CONTENT
+        end
+        llm
+      end)
+
+      result = TripAssistant.new(@chat).reply
+
+      assert_equal 2, call_count
+      assert result.include?("Playa")
+    end
+  end
+
+  test "raises error when LLM call fails after max retries" do
+    with_env("IA_PROVIDER" => "ollama", "IA_MODEL" => "mimo-v2.6:latest") do
+      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
+        llm = Object.new
+        llm.define_singleton_method(:with_instructions) { |*| }
+        llm.define_singleton_method(:add_message) { |*| }
+        llm.define_singleton_method(:ask) do |*|
+          raise Faraday::Error.new("servidor caído")
+        end
+        llm
+      end)
+
+      assert_raises TripAssistant::Error do
+        TripAssistant.new(@chat).reply
+      end
+    end
+  end
+
+  test "raises error when LLM call times out" do
+    with_env("IA_PROVIDER" => "ollama", "IA_MODEL" => "mimo-v2.6:latest") do
+      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
+        llm = Object.new
+        llm.define_singleton_method(:with_instructions) { |*| }
+        llm.define_singleton_method(:add_message) { |*| }
+        llm.define_singleton_method(:ask) do |*|
+          raise Timeout::Error
+        end
+        llm
+      end)
+
+      assert_raises TripAssistant::Error do
+        TripAssistant.new(@chat).reply
+      end
     end
   end
 

@@ -48,7 +48,7 @@ env:
 
     # Proveedor de IA en producción (Gemini). En desarrollo local se usa Ollama.
     IA_PROVIDER: gemini
-    IA_MODEL: gemini-2.5-flash
+    IA_MODEL: gemini-3.5-flash-lite
 
     # Set number of processes dedicated to Solid Queue (default: 1)
     # JOB_CONCURRENCY: 3
