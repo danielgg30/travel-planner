@@ -1,12 +1,67 @@
-<section class="chat-start">
-  <h1>¿A dónde quieres viajar?</h1>
-  <p class="muted">Cuéntame destino, días, presupuesto e intereses y te propongo 3 opciones con itinerario y costo estimado.</p>
+<% content_for :title, "Nuevo viaje — Travel Planner IA" %>
 
-  <%= form_with url: chats_path, class: "form prompt-form" do %>
-    <%= text_area_tag :content, nil, rows: 4, autofocus: true,
-          placeholder: "Ej: 5 días en Oaxaca, presupuesto de $800 USD, me gustan la comida y la cultura" %>
-    <%= submit_tag "Generar opciones", class: "btn btn-lg", data: { turbo_submits_with: "Generando opciones..." } %>
-  <% end %>
+<section class="planner-page">
+  <div class="site-container">
+    <div class="planner-grid">
+      <div class="planner-copy">
+        <span class="eyebrow"><i class="fa-solid fa-compass" aria-hidden="true"></i> Nuevo viaje</span>
+        <h1 class="display-title">¿A dónde quieres <em>viajar</em>?</h1>
+        <p class="lead">Cuéntame destino, días, presupuesto e intereses. Te propongo tres opciones con itinerario y costo estimado para que elijas la que más te guste.</p>
 
-  <p class="hint">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>
+        <div class="planner-card">
+          <%= simple_form_for @chat_start_form, url: chats_path, as: :message,
+                data: { controller: "message" } do |f| %>
+            <div data-controller="validation">
+              <%= f.input :content, label: "Cuéntame tu viaje",
+                    placeholder: "Ej: 5 días en Oaxaca, presupuesto de $16,000 MXN, me gustan la comida y la cultura",
+                    input_html: { rows: 4, class: "form-control", data: { message_target: "input",
+                            validation_target: "input",
+                            validation_error_message_target: "errorMessage" } },
+                    wrapper_html: { class: "form-group" } %>
+              <div data-validation-target="errorMessage" class="invalid-feedback d-none"></div>
+            </div>
+
+            <div class="prompt-suggestions">
+              <span class="prompt-suggestions-label">Ejemplos:</span>
+              <%= button_tag "Oaxaca · 5 días", type: "button", class: "prompt-chip",
+                    data: { action: "click->message#useSuggestion",
+                            message_suggestion_param: "5 días en Oaxaca, presupuesto de $16,000 MXN, me gustan la comida y la cultura" } %>
+              <%= button_tag "Playa · 3 días", type: "button", class: "prompt-chip",
+                    data: { action: "click->message#useSuggestion",
+                            message_suggestion_param: "3 días en Playa del Carmen con $8,000 MXN, busco playa y descanso" } %>
+              <%= button_tag "CDMX cultural · 4 días", type: "button", class: "prompt-chip",
+                    data: { action: "click->message#useSuggestion",
+                            message_suggestion_param: "4 días en Ciudad de México con $12,000 MXN, me interesa la cultura y la gastronomía" } %>
+            </div>
+
+            <%= button_tag type: "submit", class: "btn btn-primary btn-lg planner-submit",
+                  data: { message_target: "submit", action: "submit->message#submit", turbo_submits_with: "Generando opciones..." } do %>
+              <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Generar opciones
+            <% end %>
+
+            <ul class="planner-trust">
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Tres propuestas distintas</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Costos en pesos</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Guarda tu favorita</li>
+            </ul>
+          <% end %>
+
+          <p class="hint">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>
+        </div>
+      </div>
+
+      <div class="planner-visual">
+        <div class="planner-photo">
+          <%= responsive_image "naturaleza-canones", alt: "Cañón con río en México", sizes: "(max-width: 900px) 86vw, 40vw", loading: "eager" %>
+        </div>
+        <div class="planner-floating">
+          <span class="planner-floating-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+          <div>
+            <strong>3 opciones por viaje</strong>
+            <span>Itinerario, destino y costo estimado.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>

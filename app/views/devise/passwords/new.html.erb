@@ -1,0 +1,24 @@
+<% content_for :title, "Recuperar contraseña — Travel Planner IA" %>
+
+<section class="auth">
+  <div class="card save-card">
+    <div>
+      <h1>Recupera tu contraseña</h1>
+      <p class="muted">Te enviaremos un enlace para restablecerla.</p>
+    </div>
+
+    <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
+      <%= f.error_notification %>
+
+      <%= f.input :email, label: "Correo electrónico", required: true, autofocus: true,
+            input_html: { autocomplete: "email", class: "form-control" },
+            wrapper_html: { class: "mb-3" } %>
+
+      <%= f.button :submit, "Enviar instrucciones", class: "btn btn-primary btn-lg btn-block" %>
+    <% end %>
+
+    <p class="auth-alt mt-3">
+      <%= link_to "Volver a iniciar sesión", new_user_session_path %>
+    </p>
+  </div>
+</section>

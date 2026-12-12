@@ -1,0 +1,62 @@
+<% content_for :title, "Créditos — Travel Planner IA" %>
+
+<section class="credits-page">
+  <div class="site-container">
+    <div class="credits-intro">
+      <span class="eyebrow"><i class="fa-solid fa-heart" aria-hidden="true"></i> Con cariño por México</span>
+      <h1 class="section-title mt-3">Créditos</h1>
+      <p class="lead mt-2">Este proyecto usa fotografías, tipografías e iconos de personas y proyectos que comparten su trabajo. Gracias por hacerlo posible.</p>
+    </div>
+
+    <div class="section-heading mt-5">
+      <h2 class="section-title"><i class="fa-solid fa-camera" aria-hidden="true"></i> Fotografías</h2>
+      <p class="section-subtitle">Todas las imágenes son de Unsplash. Cada foto enlaza a su página original y al perfil de su autor.</p>
+    </div>
+
+    <div class="credits-grid">
+      <% @photos.each do |photo| %>
+        <article class="credit-card">
+          <%= image_tag "#{photo[:image]}-sm.jpg", alt: photo[:name], loading: "lazy", decoding: "async" %>
+          <div>
+            <strong>
+              <%= link_to photo[:name], photo[:photo_url], target: "_blank", rel: "noopener noreferrer" %>
+            </strong>
+            <span class="credit-author">
+              por <%= link_to "@#{photo[:username]}", photo[:author_url], target: "_blank", rel: "noopener noreferrer" %>
+              <% if photo[:location].present? %>
+                · <%= photo[:location] %>
+              <% end %>
+            </span>
+            <span><%= photo[:category] %> · Unsplash</span>
+          </div>
+        </article>
+      <% end %>
+    </div>
+
+    <div class="section-heading mt-5">
+      <h2 class="section-title"><i class="fa-solid fa-icons" aria-hidden="true"></i> Iconos y tipografías</h2>
+    </div>
+
+    <div class="license-grid">
+      <article class="license-card">
+        <h3><i class="fa-solid fa-icons" aria-hidden="true"></i> Font Awesome Free 7.3.1</h3>
+        <p>Iconos bajo CC BY 4.0, fuentes bajo SIL OFL 1.1 y código bajo MIT.</p>
+        <a href="https://fontawesome.com/license/free" target="_blank" rel="noopener noreferrer">Ver licencia de Font Awesome</a>
+      </article>
+
+      <article class="license-card">
+        <h3><i class="fa-solid fa-font" aria-hidden="true"></i> Fraunces y DM Sans</h3>
+        <p>Tipografías de Google Fonts, distribuidas bajo SIL Open Font License 1.1.</p>
+        <a href="https://fonts.google.com/specimen/Fraunces" target="_blank" rel="noopener noreferrer">Fraunces</a>
+        ·
+        <a href="https://fonts.google.com/specimen/DM+Sans" target="_blank" rel="noopener noreferrer">DM Sans</a>
+      </article>
+
+      <article class="license-card">
+        <h3><i class="fa-solid fa-camera-retro" aria-hidden="true"></i> Unsplash</h3>
+        <p>Fotografías compartidas por sus autores en Unsplash. Cada imagen pertenece a quien la tomó.</p>
+        <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Ver licencia de Unsplash</a>
+      </article>
+    </div>
+  </div>
+</section>

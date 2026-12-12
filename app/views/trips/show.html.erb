@@ -1,25 +1,45 @@
-<section class="page trip-detail">
-  <%= link_to "← Mis viajes", trips_path, class: "back-link" %>
+<% content_for :title, "#{@trip.title} — Travel Planner IA" %>
 
-  <div class="card">
-    <div class="page-header">
-      <div>
+<section class="page trip-detail">
+  <div class="site-container">
+    <%= link_to trips_path, class: "btn btn-secondary btn-sm mb-3" do %>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Mis viajes
+    <% end %>
+
+    <div class="trip-hero">
+      <%= responsive_image trip_cover_slug(@trip), alt: "Vista de #{@trip.destination}", sizes: "100vw", loading: "eager" %>
+      <div class="trip-hero-content">
+        <span class="trip-hero-meta">
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= @trip.destination %>
+        </span>
         <h1><%= @trip.title %></h1>
-        <p class="muted"><%= @trip.destination %></p>
+        <div class="trip-hero-meta">
+          <span class="badge badge-success"><i class="fa-solid fa-wallet" aria-hidden="true"></i> <%= trip_cost(@trip) %></span>
+        </div>
       </div>
-      <span class="trip-cost"><%= trip_cost(@trip) %></span>
     </div>
 
-    <h2 class="section-title">Itinerario</h2>
-    <div class="itinerary"><%= simple_format(@trip.itinerary) %></div>
+    <div class="card trip-detail-card">
+      <h2 class="section-title"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Itinerario</h2>
+      <div class="itinerary mt-3"><%= simple_format(@trip.itinerary) %></div>
 
-    <p class="hint">El costo es una estimación y puede cambiar. Verifícalo antes de reservar.</p>
+      <p class="hint mt-3">El costo es una estimación y puede cambiar. Verifícalo antes de reservar.</p>
 
-    <div class="actions">
-      <%= link_to "Volver", trips_path, class: "btn btn-secondary" %>
-      <%= button_to "Eliminar viaje", trip_path(@trip), method: :delete,
-            form: { data: { turbo_confirm: "¿Eliminar este viaje? No se puede deshacer." } },
-            class: "btn btn-secondary" %>
+      <div class="actions mt-4">
+        <%= link_to trips_path, class: "btn btn-secondary" do %>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver
+        <% end %>
+        <% if @trip.source_message %>
+          <%= link_to chat_path(@trip.source_message.chat), class: "btn btn-secondary" do %>
+            <i class="fa-solid fa-comments" aria-hidden="true"></i> Ver conversación original
+          <% end %>
+        <% end %>
+        <%= button_to trip_path(@trip), method: :delete,
+              form: { data: { turbo_confirm: "¿Eliminar este viaje? No se puede deshacer." } },
+              class: "btn btn-outline-danger" do %>
+          <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar viaje
+        <% end %>
+      </div>
     </div>
   </div>
 </section>

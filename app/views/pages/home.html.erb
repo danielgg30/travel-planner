@@ -1,44 +1,133 @@
-<section class="hero">
-  <div class="hero-text">
-    <span class="tag">Planificador con IA</span>
-    <h1>Planea tu próximo viaje con ayuda de la IA</h1>
-    <p class="lead">Cuéntale tu destino, días, presupuesto e intereses y recibe 3 opciones con itinerario y costo estimado.</p>
-    <div class="actions">
-      <%= link_to "Crear cuenta gratis", new_user_registration_path, class: "btn btn-primary btn-lg" %>
-      <%= link_to "Iniciar sesión", new_user_session_path, class: "btn btn-secondary btn-lg" %>
+<% content_for :title, "Travel Planner IA — Viajes por México con inteligencia artificial" %>
+
+<section class="home-hero">
+  <div class="site-container">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><i class="fa-solid fa-location-dot"></i> Hecho para viajar por México</span>
+        <h1 class="display-title">Tu próximo viaje, <em>con sabor local</em> y planeado con IA.</h1>
+        <p class="lead">Cuéntanos destino, días, presupuesto e intereses. Te damos tres opciones con itinerario, costo estimado y la libertad de guardar tu favorita.</p>
+        <div class="hero-actions">
+          <% if user_signed_in? %>
+            <%= link_to new_chat_path, class: "btn btn-accent btn-lg" do %>
+              <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Planear mi viaje
+            <% end %>
+            <%= link_to chats_path, class: "btn btn-secondary btn-lg" do %>
+              <i class="fa-solid fa-comments" aria-hidden="true"></i> Mis conversaciones
+            <% end %>
+          <% else %>
+            <%= link_to new_user_registration_path, class: "btn btn-accent btn-lg" do %>
+              <i class="fa-solid fa-compass" aria-hidden="true"></i> Crear cuenta gratis
+            <% end %>
+            <%= link_to "Iniciar sesión", new_user_session_path, class: "btn btn-secondary btn-lg" %>
+          <% end %>
+        </div>
+        <ul class="hero-trust">
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> 3 opciones por viaje</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Itinerario y costo estimado</li>
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i> Guarda tus favoritos</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-photo-main">
+          <%= responsive_image "pueblo-san-miguel", alt: "Calle colorida de San Miguel de Allende", sizes: "(max-width: 900px) 86vw, 42vw", loading: "eager", fetchpriority: "high" %>
+        </div>
+        <div class="hero-photo-small">
+          <%= responsive_image "cultura-papel-picado", alt: "Papel picado mexicano", sizes: "(max-width: 900px) 40vw, 20vw" %>
+        </div>
+        <div class="hero-note">
+          <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+          Tres ideas listas en minutos, con presupuesto en pesos.
+        </div>
+      </div>
     </div>
-    <p class="hint">Sin tarjeta. Guarda tus viajes favoritos en tu cuenta.</p>
   </div>
-  <div class="placeholder">
-    <span>Vista previa: chat con 3 opciones de viaje</span>
+</section>
+
+<section class="section" id="categorias">
+  <div class="site-container">
+    <div class="section-heading">
+      <span class="eyebrow"><i class="fa-solid fa-compass" aria-hidden="true"></i> Encuentra tu estilo</span>
+      <h2 class="section-title">¿Qué tipo de viaje te llama?</h2>
+      <p class="section-subtitle">Elige una inspiración y te llevamos al planner con una idea lista para empezar.</p>
+    </div>
+
+    <div class="category-grid">
+      <% @categories.each do |category| %>
+        <%= link_to new_chat_path(prompt: category[:prompt]), class: "category-card" do %>
+          <%= responsive_image category[:image], alt: "Inspiración de viaje: #{category[:title]}", sizes: "(max-width: 640px) 50vw, 33vw" %>
+          <span class="category-card-copy">
+            <h3><%= category[:title] %></h3>
+            <p><%= category[:subtitle] %></p>
+            <span class="category-arrow">Planear <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="como-funciona">
+  <div class="site-container">
+    <div class="section-heading">
+      <span class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Simple y a tu medida</span>
+      <h2 class="section-title">De una idea a tu itinerario en tres pasos</h2>
+    </div>
+
+    <div class="steps-grid">
+      <article class="step-card">
+        <span class="step-icon"><i class="fa-solid fa-comments" aria-hidden="true"></i></span>
+        <h3>Cuéntale tu viaje</h3>
+        <p>Destino, días, presupuesto e intereses. Si falta algún dato, la IA propone algo razonable.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-icon"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></span>
+        <h3>Compara tres opciones</h3>
+        <p>Cada opción trae itinerario día por día y un costo estimado en pesos mexicanos.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-icon"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></span>
+        <h3>Guarda tu favorita</h3>
+        <p>Guarda la opción que más te guste y vuelve a ella desde Mis viajes cuando quieras.</p>
+      </article>
+    </div>
   </div>
 </section>
 
 <section class="section">
-  <h2>Cómo funciona</h2>
-  <div class="steps">
-    <article class="card">
-      <span class="step-number">1</span>
-      <h3>Cuéntale tu viaje</h3>
-      <p>Escribe destino, días, presupuesto e intereses en el chat.</p>
-    </article>
-    <article class="card">
-      <span class="step-number">2</span>
-      <h3>Compara 3 opciones</h3>
-      <p>Cada una trae itinerario día por día y costo estimado.</p>
-    </article>
-    <article class="card">
-      <span class="step-number">3</span>
-      <h3>Guarda tu favorito</h3>
-      <p>Elige una opción y encuéntrala siempre en Mis viajes.</p>
-    </article>
+  <div class="site-container">
+    <div class="inspiration-band">
+      <div class="inspiration-photo">
+        <%= responsive_image "oaxaca-calle", alt: "Calle del centro de Oaxaca", sizes: "(max-width: 640px) 92vw, 50vw" %>
+      </div>
+      <div class="inspiration-copy">
+        <span class="eyebrow"><i class="fa-solid fa-utensils" aria-hidden="true"></i> Viajes con identidad</span>
+        <h2 class="section-title">México no se cuenta: se recorre, se prueba y se guarda.</h2>
+        <p class="lead">Del Caribe a los pueblos coloniales, de las zonas arqueológicas a los mercados. Usa la IA para armar una ruta que se sienta tuya.</p>
+        <%= link_to user_signed_in? ? new_chat_path : new_user_registration_path, class: "btn btn-primary" do %>
+          <i class="fa-solid fa-compass" aria-hidden="true"></i>
+          <%= user_signed_in? ? "Planear un viaje" : "Empezar gratis" %>
+        <% end %>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="cta-band">
-  <div>
-    <h2>¿Listo para tu próximo viaje?</h2>
-    <p class="hint">Los costos y detalles son estimaciones. Verifícalos antes de reservar.</p>
+<section class="section">
+  <div class="site-container">
+    <div class="cta-band">
+      <h2>Tu próxima historia empieza con una buena pregunta.</h2>
+      <p>Dinos a dónde quieres ir y qué te gusta. Nosotros proponemos el resto.</p>
+      <div class="actions">
+        <%= link_to user_signed_in? ? new_chat_path : new_user_registration_path, class: "btn btn-accent btn-lg" do %>
+          <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+          <%= user_signed_in? ? "Nuevo viaje" : "Crear cuenta gratis" %>
+        <% end %>
+        <% unless user_signed_in? %>
+          <%= link_to "Iniciar sesión", new_user_session_path, class: "btn btn-secondary btn-lg" %>
+        <% end %>
+      </div>
+    </div>
   </div>
-  <%= link_to "Crear cuenta gratis", new_user_registration_path, class: "btn btn-primary btn-lg" %>
 </section>

@@ -2,10 +2,56 @@
 
 one:
   chat: one
-  role: MyString
-  content: MyText
+  role: user
+  content: Quiero viajar a Oaxaca por 5 días
 
 two:
+  chat: one
+  role: assistant
+  content: |
+    Opción 1: Playa y cultura (aprox. $750 MXN)
+    Día 1: Llegada y recorrido por el centro.
+    Día 2: Playa principal y mercados.
+
+    Opción 2: Naturaleza y aventura (aprox. $1,200 MXN)
+    Día 1: Senderismo por la sierra.
+    Día 2: Cascadas y miradores.
+
+    Opción 3: Gastronomía (aprox. $950 MXN)
+    Día 1: Mercado y cocina tradicional.
+    Día 2: Mezcalerías y restaurantes.
+
+    Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
+
+three:
+  chat: one
+  role: assistant
+  content: Esta respuesta no tiene opciones de viaje, solo una recomendación general.
+
+four:
+  chat: one
+  role: assistant
+  content: |
+    Opción 1: Económica (aprox. $2,345.75 MXN)
+    Día 1: Actividad barata.
+
+    Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
+
+five:
   chat: two
-  role: MyString
-  content: MyText
+  role: assistant
+  content: |
+    Opción 2: Media (aprox. $950 MXN)
+    Día 1: Actividad media.
+
+    Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
+
+six:
+  chat: one
+  role: assistant
+  content: |
+    Opción 1: Alquiler de coche en Puebla (aprox. $8000 MXN)
+    Día 1: Explorar el centro histórico.
+    Día 2: Visitar los Museos.
+
+    Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.

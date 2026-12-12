@@ -11,6 +11,11 @@ module TravelPlanner
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # Español de México para Devise, validaciones y correos.
+    config.i18n.default_locale = :"es-MX"
+    config.i18n.available_locales = [ :"es-MX", :en ]
+    config.i18n.fallbacks = [ :en ]
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

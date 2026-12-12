@@ -1,19 +1,55 @@
-<section class="chat">
-  <div class="chat-header">
-    <%= link_to "← Nuevo viaje", new_chat_path %>
-    <h1><%= @chat.title %></h1>
-  </div>
+<% content_for :title, "#{@chat.display_title} — Travel Planner IA" %>
 
-  <div class="messages">
+<section class="chat-page">
+  <%= turbo_stream_from @chat %>
+
+  <header class="chat-header">
+    <div class="chat-header-top">
+      <%= link_to chats_path, class: "back-link" do %>
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Mis conversaciones
+      <% end %>
+      <%= button_to chat_path(@chat), method: :delete,
+            form: { data: { turbo_confirm: "¿Eliminar esta conversación? Los viajes guardados se conservan." } },
+            class: "btn btn-outline-danger btn-sm" do %>
+        <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar conversación
+      <% end %>
+    </div>
+
+    <div class="chat-title-row">
+      <div>
+        <h1 class="chat-title"><%= @chat.display_title %></h1>
+        <p class="chat-subtitle">Pide ajustes cuando quieras: otro destino, menos presupuesto o más días.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="messages" id="<%= dom_id(@chat, :messages) %>" aria-live="polite" data-controller="autoscroll">
     <% @messages.each do |message| %>
-      <%= render message %>
+      <%= render message, saved_trips: @saved_trips %>
     <% end %>
   </div>
 
-  <%= form_with url: chat_messages_path(@chat), class: "form message-form" do %>
-    <%= text_area_tag :content, nil, rows: 2, placeholder: "Pide ajustes: otro destino, menos presupuesto, más días..." %>
-    <%= submit_tag "Enviar", class: "btn" %>
-  <% end %>
+  <div id="<%= dom_id(@chat, :ai_status) %>" class="ai-status" aria-live="polite">
+    <%= render "chats/ai_status", chat: @chat %>
+  </div>
+
+  <div class="composer-card">
+    <%= simple_form_for Message.new, url: chat_messages_path(@chat), as: :message,
+          namespace: false, data: { controller: "message" } do |f| %>
+      <%= f.input :content, label: false,
+            placeholder: "Pide ajustes: otro destino, menos presupuesto, más días...",
+            input_html: { rows: 2, class: "form-control", data: { message_target: "input" } },
+            wrapper_html: { class: "mb-0" } %>
+
+      <div class="composer-actions">
+        <span class="composer-hint"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> La IA ajusta la propuesta contigo.</span>
+        <%= button_tag type: "submit", class: "btn btn-primary",
+              data: { message_target: "submit", action: "submit->message#submit", turbo_submits_with: "Enviando..." } do %>
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Enviar
+        <% end %>
+      </div>
+    <% end %>
+  </div>
 
   <p class="hint">Los costos son estimaciones y pueden variar.</p>
 </section>

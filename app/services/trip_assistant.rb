@@ -1,7 +1,21 @@
+require "timeout"
+
 class TripAssistant
   class Error < StandardError; end
 
-  MODEL = ENV.fetch("GEMINI_MODEL", "gemini-4-hydrogen")
+  MODEL = ENV.fetch(
+    "IA_MODEL",
+    Rails.env.development? ? "llama3.2:1b" : "gemini-2.5-flash"
+  ).freeze
+
+  PROVIDER = ENV.fetch(
+    "IA_PROVIDER",
+    Rails.env.development? ? "ollama" : "gemini"
+  ).freeze
+
+  # Tiempo máximo (segundos) que el worker espera por una respuesta de la IA.
+  # Evita que un worker de Solid Queue quede bloqueado indefinidamente.
+  IA_TIMEOUT_SECONDS = 60
 
   SYSTEM_PROMPT = <<~PROMPT
     Eres Travel Planner IA, un asistente que ayuda a planear viajes.
@@ -11,12 +25,12 @@ class TripAssistant
     Responde SIEMPRE en español y en texto plano, sin Markdown: nada de asteriscos, #, ni viñetas con guiones.
     Propón exactamente 3 opciones de viaje distintas, con este formato:
 
-    Opción 1: Nombre de la opción (aprox. $750 USD)
+    Opción 1: Nombre de la opción (aprox. $750 MXN)
     Día 1: actividades del día.
     Día 2: actividades del día.
 
     Separa cada opción con una línea en blanco.
-    El costo de cada opción va en el título como (aprox. $N USD) y es un total aproximado para todo el viaje.
+    El costo de cada opción va en el título como (aprox. $N MXN) y es un total aproximado para todo el viaje.
     Termina siempre con esta frase: "Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar."
 
     Si el usuario pide ajustes, responde de nuevo con las 3 opciones actualizadas.
@@ -32,16 +46,20 @@ class TripAssistant
     last = messages.pop
     raise Error, "No hay un mensaje del usuario que responder" unless last&.role == "user"
 
-    llm = RubyLLM.chat(model: MODEL, provider: :gemini, assume_model_exists: true)
+    llm = RubyLLM.chat(model: MODEL, provider: PROVIDER.to_sym, assume_model_exists: true)
     llm.with_instructions(SYSTEM_PROMPT)
 
     # Conversación previa, para que la IA recuerde lo que ya se habló.
     messages.each { |message| llm.add_message(role: message.role.to_sym, content: message.content) }
 
-    text = llm.ask(last.content).content.to_s
+    text = Timeout.timeout(IA_TIMEOUT_SECONDS) do
+      llm.ask(last.content).content.to_s
+    end
     raise Error, "La IA respondió vacío" if text.blank?
 
     text
+  rescue Timeout::Error => e
+    raise Error, "La IA tardó demasiado en responder (#{IA_TIMEOUT_SECONDS}s). Intenta de nuevo."
   rescue RubyLLM::Error, RubyLLM::ConfigurationError, Faraday::Error => e
     raise Error, e.message
   end

@@ -1,15 +1,60 @@
-<div class="message message-<%= message.role %>">
-  <span class="message-author"><%= message.role == "user" ? "Tú" : "Travel Planner IA" %></span>
-  <div class="message-body"><%= simple_format(message.content) %></div>
+<% options = message.trip_options %>
+<% saved_trips = local_assigns.fetch(:saved_trips, {}) %>
+<% assistant = message.role == "assistant" %>
 
-  <% options = message.trip_options %>
-  <% if options.any? %>
-    <div class="save-options">
-      <span class="save-label">¿Te gustó alguna?</span>
-      <% options.each_with_index do |option, index| %>
-        <%= link_to "Guardar opción #{index + 1}", new_trip_path(message_id: message.id, option: index),
-              class: "btn btn-secondary btn-sm", title: option.title %>
-      <% end %>
-    </div>
-  <% end %>
+<div class="message message-<%= message.role %>">
+  <div class="message-avatar" aria-hidden="true">
+    <i class="fa-solid <%= assistant ? "fa-compass" : "fa-user" %>"></i>
+  </div>
+
+  <div class="message-content">
+    <span class="message-author"><%= assistant ? "Travel Planner IA" : "Tú" %></span>
+
+    <% if options.any? %>
+      <div class="option-cards">
+        <% options.each_with_index do |option, index| %>
+          <% saved_trip = saved_trips[[ message.id, index ]] %>
+          <article class="option-card">
+            <div class="option-card-header">
+              <div>
+                <h3 class="option-title"><%= option.title %></h3>
+                <% if option.destination.present? %>
+                  <span class="option-destination">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= option.destination %>
+                  </span>
+                <% end %>
+              </div>
+              <% if option.cost.present? %>
+                <span class="option-cost">
+                  <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+                  Aprox. <%= number_to_currency(option.cost, precision: 0, unit: "$") %> MXN
+                </span>
+              <% end %>
+            </div>
+
+            <div class="option-itinerary"><%= simple_format(option.itinerary) %></div>
+
+            <div class="option-actions">
+              <% if saved_trip %>
+                <%= link_to trip_path(saved_trip), class: "btn btn-secondary btn-sm" do %>
+                  <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Ver viaje guardado
+                <% end %>
+              <% else %>
+                <%= link_to new_trip_path(message_id: message.id, option: index), class: "btn btn-primary btn-sm" do %>
+                  <i class="fa-solid fa-bookmark" aria-hidden="true"></i> Guardar esta opción
+                <% end %>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <details class="message-raw">
+        <summary>Ver respuesta completa <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+        <div class="message-body"><%= simple_format(message.content) %></div>
+      </details>
+    <% else %>
+      <div class="message-body"><%= simple_format(message.content) %></div>
+    <% end %>
+  </div>
 </div>

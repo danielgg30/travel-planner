@@ -1,41 +1,176 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
-  <title>Travel Planner IA</title>
+  <title><%= content_for?(:title) ? yield(:title) : "Travel Planner IA — Viajes a tu medida" %></title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="description" content="Planea tu próximo viaje por México con inteligencia artificial: tres opciones con itinerario y costo estimado.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.png">
+
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("travel-theme");
+        var theme = stored === "dark" || stored === "light"
+          ? stored
+          : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
+
+  <%= preload_link_tag asset_path("fraunces-v38-latin-700.woff2"), as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+  <%= preload_link_tag asset_path("dm-sans-v17-latin-regular.woff2"), as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+
+  <%= stylesheet_link_tag "bootstrap", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "fontawesome/all", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>
 </head>
 <body>
-  <header class="navbar">
-    <%= link_to root_path, class: "brand" do %>
-      <span class="logo"></span>
-      <span>Travel Planner IA</span>
-    <% end %>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
 
-    <nav class="nav-links">
-      <% if user_signed_in? %>
-        <%= link_to "Nuevo viaje", new_chat_path %>
-        <%= link_to "Mis viajes", trips_path %>
-        <%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete, class: "btn btn-secondary btn-sm" %>
-      <% else %>
-        <%= link_to "Iniciar sesión", new_user_session_path %>
-        <%= link_to "Registrarse", new_user_registration_path, class: "btn btn-primary btn-sm" %>
+  <header class="site-header" data-controller="nav theme">
+    <div class="site-header-inner">
+      <%= link_to root_path, class: "brand", aria: { label: "Travel Planner IA, inicio" } do %>
+        <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
+        <span class="brand-copy">
+          <span class="brand-name">Travel Planner</span>
+          <span class="brand-badge">IA</span>
+        </span>
       <% end %>
-    </nav>
+
+      <nav id="primary-nav" class="site-nav" data-nav-target="menu" data-action="click->nav#close">
+        <% if user_signed_in? %>
+          <%= link_to chats_path, class: "nav-link" do %>
+            <i class="fa-solid fa-comments" aria-hidden="true"></i> Mis conversaciones
+          <% end %>
+          <%= link_to new_chat_path, class: "btn btn-primary btn-sm" do %>
+            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Nuevo viaje
+          <% end %>
+          <%= link_to trips_path, class: "nav-link" do %>
+            <i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i> Mis viajes
+          <% end %>
+          <%= link_to edit_user_registration_path, class: "nav-link" do %>
+            <i class="fa-solid fa-user" aria-hidden="true"></i> Mi cuenta
+          <% end %>
+          <span class="nav-session">
+            <%= button_to destroy_user_session_path, method: :delete, class: "btn btn-ghost btn-sm" do %>
+              <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Cerrar sesión
+            <% end %>
+          </span>
+        <% else %>
+          <%= link_to new_user_session_path, class: "nav-link" do %>
+            <i class="fa-solid fa-user" aria-hidden="true"></i> Iniciar sesión
+          <% end %>
+          <%= link_to new_user_registration_path, class: "btn btn-primary btn-sm" do %>
+            <i class="fa-solid fa-compass" aria-hidden="true"></i> Crear cuenta
+          <% end %>
+        <% end %>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-switch" type="button" role="switch" aria-checked="false"
+                aria-label="Activar modo oscuro" data-theme-target="toggle" data-action="theme#toggle">
+          <span class="theme-switch-thumb" aria-hidden="true">
+            <i class="fa-solid fa-sun theme-icon-sun"></i>
+            <i class="fa-solid fa-moon theme-icon-moon"></i>
+          </span>
+        </button>
+
+        <button class="nav-toggle" type="button" data-nav-target="toggle" data-action="nav#toggle"
+                aria-controls="primary-nav" aria-expanded="false" aria-label="Abrir menú de navegación">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
   </header>
 
   <% if notice.present? || alert.present? %>
-    <div class="flash-wrap">
-      <% if notice.present? %><p class="flash flash-notice"><%= notice %></p><% end %>
-      <% if alert.present? %><p class="flash flash-alert"><%= alert %></p><% end %>
+    <div class="flash-stack" aria-live="polite" aria-atomic="true">
+      <% if notice.present? %>
+        <div class="flash flash-notice" role="status" data-controller="flash">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <span><%= notice %></span>
+          <button type="button" class="flash-close" data-action="flash#dismiss" aria-label="Cerrar aviso">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+      <% end %>
+      <% if alert.present? %>
+        <div class="flash flash-alert" role="alert" data-controller="flash">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <span><%= alert %></span>
+          <button type="button" class="flash-close" data-action="flash#dismiss" aria-label="Cerrar aviso">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+      <% end %>
     </div>
   <% end %>
 
-  <main>
+  <main id="main-content" class="site-main">
     <%= yield %>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <%= link_to root_path, class: "brand" do %>
+            <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
+            <span class="brand-copy">
+              <span class="brand-name">Travel Planner</span>
+              <span class="brand-badge">IA</span>
+            </span>
+          <% end %>
+          <p class="footer-tagline">
+            Tres ideas de viaje, un itinerario claro y el sabor de México.
+            Planea con inteligencia artificial y guarda lo que te enamore.
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Explorar</p>
+          <div class="footer-links">
+            <% if user_signed_in? %>
+              <%= link_to "Nuevo viaje", new_chat_path %>
+              <%= link_to "Mis conversaciones", chats_path %>
+              <%= link_to "Mis viajes", trips_path %>
+            <% else %>
+              <%= link_to "Inicio", root_path %>
+              <%= link_to "Iniciar sesión", new_user_session_path %>
+              <%= link_to "Crear cuenta", new_user_registration_path %>
+            <% end %>
+          </div>
+        </div>
+
+        <div>
+          <p class="footer-heading">Proyecto</p>
+          <div class="footer-links">
+            <%= link_to "Cómo funciona", root_path(anchor: "como-funciona") %>
+            <%= link_to "Créditos", credits_path %>
+            <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer">Fotografías en Unsplash</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <%= Date.current.year %> Travel Planner IA. Hecho para viajar por México.</span>
+        <span class="footer-credit">
+          Fotos de Unsplash · Iconos de
+          <a href="https://fontawesome.com" target="_blank" rel="noopener noreferrer">Font Awesome Free</a>
+          · Tipografías Fraunces y DM Sans ·
+          <%= link_to "Ver créditos", credits_path %>
+        </span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

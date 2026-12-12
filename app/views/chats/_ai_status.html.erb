@@ -1,0 +1,15 @@
+<% chat = local_assigns[:chat] %>
+
+<% if chat&.ai_pending? %>
+  <div class="ai-pending" role="status">
+    <span class="ai-spinner" aria-hidden="true"></span>
+    <span>La IA está pensando en tu viaje...</span>
+  </div>
+<% elsif chat&.ai_failed? %>
+  <div class="flash flash-alert" role="alert">
+    <p><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> <%= chat.ai_error_message %></p>
+    <%= button_to retry_ai_chat_path(chat), method: :post, class: "btn btn-secondary btn-sm" do %>
+      <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Reintentar
+    <% end %>
+  </div>
+<% end %>

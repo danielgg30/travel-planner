@@ -1,0 +1,68 @@
+<% content_for :title, "Mis conversaciones — Travel Planner IA" %>
+
+<section class="page">
+  <div class="site-container">
+    <div class="page-header">
+      <div>
+        <span class="eyebrow"><i class="fa-solid fa-comments" aria-hidden="true"></i> Tu historial</span>
+        <h1>Mis conversaciones</h1>
+        <p>Retoma una conversación o empieza un viaje nuevo.</p>
+      </div>
+      <%= link_to new_chat_path, class: "btn btn-primary" do %>
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo viaje
+      <% end %>
+    </div>
+
+    <% if @chats.any? %>
+      <div class="chat-list">
+        <% @chats.each do |chat| %>
+          <% last_message = chat.messages.max_by(&:created_at) %>
+          <article class="card chat-card">
+            <div class="chat-card-avatar" aria-hidden="true">
+              <i class="fa-solid fa-comments"></i>
+            </div>
+
+            <div class="chat-card-body">
+              <div class="chat-card-heading">
+                <%= link_to chat.display_title, chat_path(chat), class: "chat-card-title" %>
+                <% if chat.ai_pending? %>
+                  <span class="tag"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Generando respuesta...</span>
+                <% elsif chat.ai_failed? %>
+                  <span class="tag tag-error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> No se pudo responder</span>
+                <% end %>
+              </div>
+              <p class="chat-card-meta">
+                <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                <%= pluralize(chat.messages.size, "mensaje") %> · <%= chat.updated_at.strftime("%d/%m/%Y %H:%M") %>
+              </p>
+              <% if last_message %>
+                <p class="chat-card-snippet"><%= truncate(last_message.content, length: 140) %></p>
+              <% end %>
+            </div>
+
+            <div class="chat-card-actions">
+              <%= link_to chat_path(chat), class: "btn btn-secondary btn-sm" do %>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Abrir
+              <% end %>
+              <%= button_to chat_path(chat), method: :delete,
+                    form: { data: { turbo_confirm: "¿Eliminar esta conversación? Los viajes guardados se conservan." } },
+                    class: "btn btn-outline-danger btn-sm" do %>
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+      <%= render "shared/pagination", pagination: @pagination %>
+    <% else %>
+      <div class="card empty">
+        <span class="empty-icon"><i class="fa-solid fa-comments" aria-hidden="true"></i></span>
+        <h2>Aún no tienes conversaciones</h2>
+        <p>Pídele a la IA 3 opciones de viaje y guarda tu favorita.</p>
+        <%= link_to new_chat_path, class: "btn btn-primary" do %>
+          <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Planear un viaje
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>
