@@ -26,7 +26,7 @@ Variables de IA:
 | Variable | Obligatoria | Valor por defecto |
 |---|---|---|
 | `GEMINI_API_KEY` | Sí | — |
-| `GEMINI_MODEL` | No | `gemini-2.5-flash` |
+| `GEMINI_MODEL` | No | `gemini-3.5-flash-lite` |
 
 La app usa Gemini en todos los entornos; no hay proveedor local de respaldo. Si falta `GEMINI_API_KEY`, la app arranca pero el job de IA fallará y mostrará el error en la conversación.
 
@@ -35,7 +35,7 @@ La app usa Gemini en todos los entornos; no hay proveedor local de respaldo. Si 
 La API key se configura como config var; no se guarda en el repositorio.
 
 ```bash
-heroku config:set GEMINI_API_KEY="tu-api-key" GEMINI_MODEL="gemini-2.5-flash"
+heroku config:set GEMINI_API_KEY="tu-api-key" GEMINI_MODEL="gemini-3.5-flash-lite"
 heroku config:set RAILS_MASTER_KEY="contenido-de-config/master.key"
 heroku config:set RAILS_SERVE_STATIC_FILES=enabled RAILS_LOG_TO_STDOUT=enabled
 ```

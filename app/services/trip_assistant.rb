@@ -3,9 +3,16 @@ require "timeout"
 class TripAssistant
   class Error < StandardError; end
 
-  # Toda la app usa Gemini. No hay fallback a IA local.
-  MODEL = ENV.fetch("GEMINI_MODEL", "gemini-2.5-flash").freeze
-  PROVIDER = :gemini
+  # Proveedor de IA: "ollama" para el entorno local de prueba, "gemini" para producción.
+  # Se selecciona con la variable de entorno IA_PROVIDER (por defecto: gemini).
+  PROVIDER = (ENV["IA_PROVIDER"] || "gemini").to_sym.freeze
+
+  MODEL = case PROVIDER
+          when :ollama then ENV.fetch("IA_MODEL", "mimo-v2.6:latest").freeze
+          when :gemini then ENV.fetch("GEMINI_MODEL", "gemini-3.5-flash-lite").freeze
+          else
+            raise Error, "IA_PROVIDER no válido: #{PROVIDER.inspect}. Usa 'ollama' o 'gemini'."
+          end.freeze
 
   # Tiempo máximo (segundos) que el worker espera por una respuesta de la IA.
   # Evita que un worker de Solid Queue quede bloqueado indefinidamente.
