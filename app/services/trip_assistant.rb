@@ -42,20 +42,43 @@ class TripAssistant
     @chat = chat
   end
 
-  def reply
+  # +on_chunk+ es un callback opcional llamado con cada fragmento de texto
+  # a medida que la IA lo va generando (streaming). Si se omite, se conserva
+  # el comportamiento bloqueante original (respuesta completa de una vez).
+  def reply(&on_chunk)
     messages = @chat.messages.order(:created_at, :id).to_a
     last = messages.pop
+
+    # El job puede crear un mensaje del asistente vacío al inicio del streaming.
+    # Ese marcador no es la pregunta a responder: lo ignoramos.
+    last = messages.pop while last && last.role == "assistant" && last.content.blank?
     raise Error, "No hay un mensaje del usuario que responder" unless last&.role == "user"
 
     llm = RubyLLM.chat(model: MODEL, provider: PROVIDER, assume_model_exists: true)
     llm.with_instructions(SYSTEM_PROMPT)
 
     # Conversación previa, para que la IA recuerde lo que ya se habló.
-    messages.each { |message| llm.add_message(role: message.role.to_sym, content: message.content) }
+    messages.each do |message|
+      next if message.content.blank?
 
-    text = Timeout.timeout(IA_TIMEOUT_SECONDS) do
-      llm.ask(last.content).content.to_s
+      llm.add_message(role: message.role.to_sym, content: message.content)
     end
+
+    full_text = +""
+    response = Timeout.timeout(IA_TIMEOUT_SECONDS) do
+      llm.ask(last.content) do |chunk|
+        fragment = chunk.content.to_s
+        next if fragment.empty?
+
+        full_text << fragment
+        on_chunk&.call(fragment)
+      end
+    end
+
+    # ruby_llm devuelve además el mensaje final. Usar su contenido cubre también
+    # respuestas sin chunks (mocks o proveedores sin streaming).
+    text = response&.content.to_s
+    text = full_text if text.blank?
     raise Error, "La IA respondió vacío" if text.blank?
 
     text

@@ -58,4 +58,55 @@ class MessageTest < ActiveSupport::TestCase
 
     assert_nil trip.reload.source_message_id
   end
+
+  test "streaming placeholder can start blank and is validated afterwards" do
+    message = Message.create_streaming_placeholder!(chats(:one))
+
+    assert message.persisted?
+    assert_equal "assistant", message.role
+    assert_equal "", message.content
+    assert_not message.valid?
+    assert message.errors[:content].any?
+
+    message.content = "Opción 1: Oaxaca"
+    assert message.valid?
+  end
+
+  test "a regular message with blank content is invalid" do
+    message = Message.new(chat: chats(:one), role: "assistant", content: "")
+
+    assert_not message.valid?
+    assert message.errors[:content].any?
+  end
+
+  test "does not treat a number in the middle of a sentence as a new option" do
+    message = Message.new(
+      role: "assistant",
+      content: <<~TEXT
+        Opción 1: Ruta gastronómica (aprox. $6,000 MXN)
+        Día 1: Visita al mercado de la 30. Regreso a Oaxaca.
+
+        Opción 2: Ruta cultural (aprox. $5,500 MXN)
+        Día 1: Centro histórico.
+      TEXT
+    )
+
+    options = message.trip_options
+
+    assert_equal 2, options.size
+    assert_equal [ "Ruta gastronómica", "Ruta cultural" ], options.map(&:title)
+    assert_includes options.first.itinerary, "mercado de la 30. Regreso a Oaxaca."
+  end
+
+  test "parses numbered options that start a line" do
+    message = Message.new(
+      role: "assistant",
+      content: "1. Primera (aprox. $100 MXN)\nDía 1: Algo.\n\n2) Segunda (aprox. $200 MXN)\nDía 1: Otra cosa."
+    )
+
+    options = message.trip_options
+
+    assert_equal 2, options.size
+    assert_equal [ "Primera", "Segunda" ], options.map(&:title)
+  end
 end

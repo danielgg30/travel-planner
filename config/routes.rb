@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
   devise_for :users
 
   authenticated :user do
@@ -17,4 +19,6 @@ Rails.application.routes.draw do
   end
 
   resources :trips, only: [ :index, :show, :new, :create, :destroy ]
+
+  mount ActionCable.server => "/cable"
 end

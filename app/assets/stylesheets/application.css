@@ -994,12 +994,13 @@ textarea::placeholder {
 }
 
 .footer-credit {
-  max-width: 560px;
+  max-width: 640px;
   text-align: right;
 }
 
 .footer-credit a {
   color: var(--marigold);
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -1687,6 +1688,13 @@ textarea::placeholder {
 
 .message-body p:last-child {
   margin-bottom: 0;
+}
+
+/* Mientras la IA escribe en streaming el texto se inserta como nodos de texto
+   (sin <p> de simple_format), por lo que hay que conservar los saltos de línea. */
+.message[data-streaming="true"] .message-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .option-cards {

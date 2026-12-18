@@ -8,11 +8,20 @@ class MockLlmResponse
   end
 end
 
+class MockChunk
+  attr_reader :content
+
+  def initialize(content)
+    @content = content
+  end
+end
+
 class MockLlm
-  attr_accessor :captured_messages
+  attr_accessor :captured_messages, :streamed_chunks
 
   def initialize
     @captured_messages = []
+    @streamed_chunks = []
   end
 
   def with_instructions(_instructions)
@@ -24,6 +33,7 @@ class MockLlm
   end
 
   def ask(_content)
+    @streamed_chunks.each { |fragment| yield MockChunk.new(fragment) } if block_given?
     @response
   end
 
@@ -102,5 +112,43 @@ class TripAssistantTest < ActiveSupport::TestCase
     # Verificar que se pasaron los mensajes previos a la IA (todos excepto el último usuario)
     assert_includes mock_llm.captured_messages, [:user, "Viaje a Oaxaca, 5 días"]
     assert_includes mock_llm.captured_messages, [:assistant, "Respuesta previa de la IA"]
+  end
+
+  test "reply streams chunks through the block and returns the full response" do
+    mock_llm = MockLlm.new
+    mock_llm.streamed_chunks = [ "Opción 1: ", "Oaxaca" ]
+    mock_llm.response = MockLlmResponse.new("Opción 1: Oaxaca")
+
+    with_mocked_chat(mock_llm) do
+      received = []
+      result = TripAssistant.new(@chat).reply { |fragment| received << fragment }
+
+      assert_equal [ "Opción 1: ", "Oaxaca" ], received
+      assert_equal "Opción 1: Oaxaca", result
+    end
+  end
+
+  test "reply ignores a trailing blank assistant placeholder" do
+    placeholder = Message.create_streaming_placeholder!(@chat)
+    mock_llm = MockLlm.new
+    mock_llm.response = MockLlmResponse.new("Opción 1: Puebla (aprox. $500 MXN)")
+
+    with_mocked_chat(mock_llm) do
+      result = TripAssistant.new(@chat).reply
+
+      assert_equal "Opción 1: Puebla (aprox. $500 MXN)", result
+    end
+
+    assert_equal "", placeholder.reload.content
+  end
+
+  private
+
+  def with_mocked_chat(mock_llm)
+    original_chat = RubyLLM.method(:chat)
+    RubyLLM.define_singleton_method(:chat) { |*_args| mock_llm }
+    yield
+  ensure
+    RubyLLM.define_singleton_method(:chat, original_chat)
   end
 end

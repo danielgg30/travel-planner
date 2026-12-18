@@ -23,7 +23,9 @@
     </div>
   </header>
 
-  <div class="messages" id="<%= dom_id(@chat, :messages) %>" aria-live="polite" data-controller="autoscroll">
+  <div class="messages" id="<%= dom_id(@chat, :messages) %>" aria-live="polite"
+       data-controller="autoscroll chat-stream"
+       data-chat-stream-chat-id-value="<%= @chat.id %>">
     <% @messages.each do |message| %>
       <%= render message, saved_trips: @saved_trips %>
     <% end %>

@@ -12,7 +12,7 @@
           <%= simple_form_for @chat_start_form, url: chats_path, as: :message,
                 data: { controller: "message" } do |f| %>
             <div data-controller="validation">
-              <%= f.input :content, label: "Cuéntame tu viaje",
+              <%= f.input :content, as: :text, label: "Cuéntame tu viaje",
                     placeholder: "Ej: 5 días en Oaxaca, presupuesto de $16,000 MXN, me gustan la comida y la cultura",
                     input_html: { rows: 4, class: "form-control", data: { message_target: "input",
                             validation_target: "input",

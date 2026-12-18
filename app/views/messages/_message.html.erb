@@ -2,7 +2,7 @@
 <% saved_trips = local_assigns.fetch(:saved_trips, {}) %>
 <% assistant = message.role == "assistant" %>
 
-<div class="message message-<%= message.role %>">
+<div id="<%= dom_id(message) %>" class="message message-<%= message.role %>">
   <div class="message-avatar" aria-hidden="true">
     <i class="fa-solid <%= assistant ? "fa-compass" : "fa-user" %>"></i>
   </div>
