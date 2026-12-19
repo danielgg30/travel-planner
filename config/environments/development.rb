@@ -34,6 +34,11 @@ Rails.application.configure do
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
 
+  # Guarda los correos en tmp/mails para probar recuperación de contraseña
+  # sin configurar SMTP en desarrollo.
+  config.action_mailer.delivery_method = :file
+  config.action_mailer.file_settings = { location: Rails.root.join("tmp/mails").to_s }
+
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 

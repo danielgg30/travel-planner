@@ -1,25 +1,22 @@
 module Paginatable
-  extend ActiveSupport::Concern
-
-  PER_PAGE = 10
+  DEFAULT_PER_PAGE = 10
 
   private
 
-  def paginate(scope, per_page: PER_PAGE)
-    page = [params[:page].to_i, 1].max
-    per_page = [per_page.to_i, 1].max
+  def paginate(scope, per_page: DEFAULT_PER_PAGE)
+    total_count = scope.count
+    total_pages = [ (total_count.to_f / per_page).ceil, 1 ].max
+    page = params[:page].to_s.to_i
+    page = 1 if page < 1
+    page = total_pages if page > total_pages
 
-    total = scope.count
-    records = scope.offset((page - 1) * per_page).limit(per_page)
-
-    {
-      records: records,
-      current_page: page,
+    @pagination = {
+      page: page,
       per_page: per_page,
-      total_count: total,
-      total_pages: (total.to_f / per_page).ceil,
-      prev_page: page > 1 ? page - 1 : nil,
-      next_page: page < (total.to_f / per_page).ceil ? page + 1 : nil
+      total_count: total_count,
+      total_pages: total_pages
     }
+
+    scope.limit(per_page).offset((page - 1) * per_page)
   end
 end

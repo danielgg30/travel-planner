@@ -69,8 +69,6 @@ gem "devise", "~> 5.0"
 
 gem "ruby_llm", "~> 2.2"
 
-gem "bootstrap", "~> 5.3"
 gem "simple_form", "~> 5.3"
-gem "dartsass-rails", "~> 0.4"
 
 gem "dotenv-rails", groups: [:development, :test]

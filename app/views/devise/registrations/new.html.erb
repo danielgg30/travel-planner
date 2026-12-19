@@ -1,35 +1,35 @@
-<section class="py-4 py-md-5">
-  <div class="container px-3 px-md-4">
-    <div class="row justify-content-center">
-      <div class="col-12 col-lg-6 col-md-8">
-        <div class="card shadow-sm">
-          <div class="card-body p-3 p-md-5">
-            <h1 class="card-title mb-3">Crea tu cuenta</h1>
-            <p class="card-text text-muted mb-4">Guarda tus viajes favoritos y encuéntralos cuando quieras.</p>
+<% content_for :title, "Crear cuenta — Travel Planner IA" %>
 
-            <% if resource.errors.any? %>
-              <div class="alert alert-danger">
-                <ul class="mb-0">
-                  <% resource.errors.full_messages.each do |message| %>
-                    <li><%= message %></li>
-                  <% end %>
-                </ul>
-              </div>
-            <% end %>
-
-            <%= simple_form_for resource, as: resource_name, url: registration_path(resource_name), html: { class: "form" } do |f| %>
-              <%= f.input :email, label: "Correo electrónico", placeholder: "tu@correo.com", input_html: { autofocus: true, autocomplete: "email" } %>
-              <%= f.input :password, label: "Contraseña", placeholder: "Mínimo #{@minimum_password_length || 6} caracteres", input_html: { autocomplete: "new-password" } %>
-              <%= f.input :password_confirmation, label: "Confirma tu contraseña", placeholder: "Repite tu contraseña", input_html: { autocomplete: "new-password" } %>
-              <%= f.button :submit, "Crear cuenta", class: "btn btn-primary w-100" %>
-            <% end %>
-
-            <p class="auth-alt mt-3 text-muted">
-              ¿Ya tienes cuenta? <%= link_to "Inicia sesión", new_user_session_path %>
-            </p>
-          </div>
-        </div>
-      </div>
+<section class="auth">
+  <div class="card save-card">
+    <div>
+      <h1>Crea tu cuenta</h1>
+      <p class="muted">Guarda tus viajes favoritos y encuéntralos cuando quieras.</p>
     </div>
+
+    <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+      <%= f.error_notification %>
+
+      <%= f.input :email, label: "Correo electrónico", placeholder: "tu@correo.com",
+            input_html: { autofocus: true, autocomplete: "email", class: "form-control" },
+            wrapper_html: { class: "mb-3" } %>
+
+      <%= f.input :password, label: "Contraseña",
+            hint: "Mínimo #{@minimum_password_length || 16} caracteres; incluye al menos un número, una mayúscula, una minúscula y un símbolo.",
+            input_html: { autocomplete: "new-password", class: "form-control",
+            placeholder: "Mínimo #{@minimum_password_length || 16} caracteres" },
+            wrapper_html: { class: "mb-3" } %>
+
+      <%= f.input :password_confirmation, label: "Confirma tu contraseña",
+            input_html: { autocomplete: "new-password", class: "form-control",
+            placeholder: "Repite tu contraseña" },
+            wrapper_html: { class: "mb-3" } %>
+
+      <%= f.button :submit, "Crear cuenta", class: "btn btn-primary btn-lg btn-block" %>
+    <% end %>
+
+    <p class="auth-alt mt-3">
+      ¿Ya tienes cuenta? <%= link_to "Inicia sesión", new_user_session_path %>
+    </p>
   </div>
 </section>

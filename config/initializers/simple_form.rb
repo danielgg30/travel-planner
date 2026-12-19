@@ -1,7 +1,11 @@
-require "simple_form"
+# frozen_string_literal: true
 
+# Use this setup block to configure all options available in SimpleForm.
 SimpleForm.setup do |config|
-  config.wrappers :default, class: :input_group, hint_class: :field_with_hint, error_class: :is_invalid do |b|
+  config.wrappers :default, class: "form-group",
+                            hint_class: "field-with-hint",
+                            error_class: "field-with-errors",
+                            valid_class: "field-without-errors" do |b|
     b.use :html5
     b.use :placeholder
     b.optional :maxlength
@@ -11,23 +15,21 @@ SimpleForm.setup do |config|
     b.use :label, class: "form-label"
     b.use :input, class: "form-control"
     b.use :error, wrap_with: { tag: :div, class: "invalid-feedback" }
-    b.use :hint, wrap_with: { tag: :div, class: "form-text" }
+    b.use :hint, wrap_with: { tag: :p, class: "form-text" }
   end
 
-  config.wrappers :boolean, tag: :div, class: "form-check", error_class: :is_invalid do |b|
+  config.wrappers :vertical_file_input, tag: :div, class: "form-group", error_class: "is-invalid" do |b|
     b.use :html5
-    b.optional :readonly
-    b.use :label, class: "form-check-label"
-    b.use :input, class: "form-check-input"
+    b.use :label, class: "form-label"
+    b.use :input, class: "form-control"
     b.use :error, wrap_with: { tag: :div, class: "invalid-feedback" }
-    b.use :hint, wrap_with: { tag: :div, class: "form-text" }
+    b.use :hint, wrap_with: { tag: :p, class: "form-text" }
   end
 
   config.default_wrapper = :default
-  config.button_class = "btn btn-primary"
-  config.label_class = "form-label"
+
   config.input_class = "form-control"
-  config.error_notification_tag = :div
-  config.error_notification_class = "alert alert-danger"
-  config.browser_validations = false
+  config.label_class = "form-label"
+  config.button_class = "btn btn-primary"
+  config.error_notification_class = "form-error-summary"
 end

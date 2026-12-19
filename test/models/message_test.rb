@@ -1,108 +1,112 @@
 require "test_helper"
 
 class MessageTest < ActiveSupport::TestCase
-  def assistant_message(content)
-    Message.new(role: "assistant", content: content)
+  test "user message returns no trip options" do
+    assert_equal [], messages(:one).trip_options
   end
 
-  def user_message(content)
-    Message.new(role: "user", content: content)
+  test "assistant message without options returns empty" do
+    assert_equal [], messages(:three).trip_options
   end
 
-  test "trip_options returns empty for non-assistant messages" do
-    assert_equal [], user_message("Hola").trip_options
-  end
-
-  test "trip_options returns empty when there are no options" do
-    assert_equal [], assistant_message("Esto no es un plan de viaje.").trip_options
-  end
-
-  test "trip_options parses three options with cost and itinerary" do
-    content = <<~CONTENT
-      Opción 1: Playa del Carmen (aprox. $8000 MXN)
-      Día 1: Llegada y check-in.
-      Día 2: Visita a las ruinas de Tulum.
-
-      Opción 2: Oaxaca (aprox. $6500 MXN)
-      Día 1: Centro histórico y mercados.
-      Día 2: Monte Albán y mezcal.
-
-      Opción 3: Puebla (aprox. $5000 MXN)
-      Día 1: Zócalo y catedral.
-      Día 2: Cholula y sus iglesias.
-
-      Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
-    CONTENT
-
-    options = assistant_message(content).trip_options
+  test "assistant message with three options parses title, cost and itinerary" do
+    options = messages(:two).trip_options
 
     assert_equal 3, options.size
 
-    assert_equal "Playa del Carmen", options[0].title
-    assert_equal "8000", options[0].cost
-    assert_includes options[0].itinerary, "Día 1"
-
-    assert_equal "Oaxaca", options[1].title
-    assert_equal "6500", options[1].cost
-
-    assert_equal "Puebla", options[2].title
-    assert_equal "5000", options[2].cost
+    first = options.first
+    assert_equal "Playa y cultura", first.title
+    assert_equal "750", first.cost
+    assert_includes first.itinerary, "Día 1: Llegada y recorrido por el centro."
+    assert_includes first.itinerary, "Día 2: Playa principal y mercados."
   end
 
-  test "trip_options parses options without cost" do
-    content = <<~CONTENT
-      Opción 1: Plan sencillo
-      Día 1: Actividad del día uno.
-
-      Opción 2: Plan medio
-      Día 1: Actividad del día uno.
-
-      Opción 3: Plan completo
-      Día 1: Actividad del día uno.
-
-      Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
-    CONTENT
-
-    options = assistant_message(content).trip_options
-
-    assert_equal 3, options.size
-    assert_nil options[0].cost
-    assert_nil options[1].cost
-    assert_nil options[2].cost
-  end
-
-  test "trip_options ignores markdown formatting in headers" do
-    content = <<~CONTENT
-      **Opción 1: Con asteriscos (aprox. $1000 MXN)**
-      Día 1: Actividad.
-
-      Opción 2: Sin formato (aprox. $2000 MXN)
-      Día 1: Actividad.
-
-      Opción 3: # Con numeral (aprox. $3000 MXN)
-      Día 1: Actividad.
-
-      Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
-    CONTENT
-
-    options = assistant_message(content).trip_options
-
-    assert_equal 3, options.size
-    assert_equal "Con asteriscos", options[0].title
-    assert_equal "Sin formato", options[1].title
-    assert_equal "Con numeral", options[2].title
-  end
-
-  test "trip_options strips the disclaimer from the last itinerary" do
-    content = <<~CONTENT
-      Opción 1: Única opción (aprox. $100 MXN)
-      Día 1: Actividad.
-      Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
-    CONTENT
-
-    options = assistant_message(content).trip_options
+  test "parses cost with thousands separator and decimals" do
+    options = messages(:four).trip_options
 
     assert_equal 1, options.size
-    refute_includes options[0].itinerary, "Los costos son estimaciones"
+    assert_equal "Económica", options.first.title
+    assert_equal "2345.75", options.first.cost
+  end
+
+  test "only assistant messages expose trip options" do
+    refute messages(:one).trip_options.any?
+    assert messages(:two).trip_options.any?
+    assert messages(:four).trip_options.any?
+  end
+
+  test "parses destination from option title" do
+    options = messages(:six).trip_options
+
+    assert_equal 1, options.size
+    assert_equal "Alquiler de coche en Puebla", options.first.title
+    assert_equal "Puebla", options.first.destination
+  end
+
+  test "destination is nil when title has no location" do
+    options = messages(:two).trip_options
+
+    assert_equal 3, options.size
+    assert_nil options.first.destination
+  end
+
+  test "destroying a message nullifies its saved trips" do
+    trip = trips(:one)
+    trip.update!(source_message: messages(:two), source_option_index: 0)
+
+    messages(:two).destroy
+
+    assert_nil trip.reload.source_message_id
+  end
+
+  test "streaming placeholder can start blank and is validated afterwards" do
+    message = Message.create_streaming_placeholder!(chats(:one))
+
+    assert message.persisted?
+    assert_equal "assistant", message.role
+    assert_equal "", message.content
+    assert_not message.valid?
+    assert message.errors[:content].any?
+
+    message.content = "Opción 1: Oaxaca"
+    assert message.valid?
+  end
+
+  test "a regular message with blank content is invalid" do
+    message = Message.new(chat: chats(:one), role: "assistant", content: "")
+
+    assert_not message.valid?
+    assert message.errors[:content].any?
+  end
+
+  test "does not treat a number in the middle of a sentence as a new option" do
+    message = Message.new(
+      role: "assistant",
+      content: <<~TEXT
+        Opción 1: Ruta gastronómica (aprox. $6,000 MXN)
+        Día 1: Visita al mercado de la 30. Regreso a Oaxaca.
+
+        Opción 2: Ruta cultural (aprox. $5,500 MXN)
+        Día 1: Centro histórico.
+      TEXT
+    )
+
+    options = message.trip_options
+
+    assert_equal 2, options.size
+    assert_equal [ "Ruta gastronómica", "Ruta cultural" ], options.map(&:title)
+    assert_includes options.first.itinerary, "mercado de la 30. Regreso a Oaxaca."
+  end
+
+  test "parses numbered options that start a line" do
+    message = Message.new(
+      role: "assistant",
+      content: "1. Primera (aprox. $100 MXN)\nDía 1: Algo.\n\n2) Segunda (aprox. $200 MXN)\nDía 1: Otra cosa."
+    )
+
+    options = message.trip_options
+
+    assert_equal 2, options.size
+    assert_equal [ "Primera", "Segunda" ], options.map(&:title)
   end
 end

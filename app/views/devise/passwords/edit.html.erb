@@ -1,0 +1,30 @@
+<% content_for :title, "Cambiar contraseña — Travel Planner IA" %>
+
+<section class="auth">
+  <div class="card save-card">
+    <div>
+      <h1>Cambia tu contraseña</h1>
+      <p class="muted">Elige una nueva contraseña para tu cuenta.</p>
+    </div>
+
+    <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
+      <%= f.error_notification %>
+      <%= f.hidden_field :reset_password_token %>
+
+      <%= f.input :password, label: "Nueva contraseña",
+            hint: "Mínimo #{@minimum_password_length || 16} caracteres; incluye al menos un número, una mayúscula, una minúscula y un símbolo.",
+            input_html: { autocomplete: "new-password", class: "form-control" },
+            wrapper_html: { class: "mb-3" } %>
+
+      <%= f.input :password_confirmation, label: "Confirma la nueva contraseña",
+            input_html: { autocomplete: "new-password", class: "form-control" },
+            wrapper_html: { class: "mb-3" } %>
+
+      <%= f.button :submit, "Cambiar contraseña", class: "btn btn-primary btn-lg btn-block" %>
+    <% end %>
+
+    <p class="auth-alt mt-3">
+      <%= link_to "Volver a iniciar sesión", new_user_session_path %>
+    </p>
+  </div>
+</section>

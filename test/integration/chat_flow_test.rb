@@ -3,6 +3,7 @@ require "ostruct"
 
 class ChatFlowTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
+  include ActiveJob::TestHelper
 
   def setup
     @user = users(:one)
@@ -29,11 +30,14 @@ class ChatFlowTest < ActionDispatch::IntegrationTest
     # 2. Envía su petición de viaje
     assert_difference "Chat.count", 1 do
       assert_difference "Message.count", 2 do
-        post chats_path, params: { message_form: { content: "Quiero viajar a Oaxaca 3 días con presupuesto de $15000" } }
+        perform_enqueued_jobs(only: AiReplyJob) do
+          post chats_path, params: { message: { content: "Quiero viajar a Oaxaca 3 días con presupuesto de $15000" } }
+        end
       end
     end
 
     chat = Chat.last
+    assert_equal "idle", chat.ai_status
     assert_redirected_to chat_path(chat)
     follow_redirect!
     assert_response :success

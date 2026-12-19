@@ -1,26 +1,20 @@
-<% if pagination && pagination[:total_pages] > 1 %>
-  <nav aria-label="Paginación" class="mt-4">
-    <ul class="pagination justify-content-center">
-      <% if pagination[:prev_page] %>
-        <%= link_to "Anterior", url_for(page: pagination[:prev_page]), class: "page-link" %>
-      <% else %>
-        <span class="page-link disabled">Anterior</span>
+<% if pagination[:total_pages] > 1 %>
+  <nav class="pagination-bar" aria-label="Paginación">
+    <span class="pagination-info">
+      Página <%= pagination[:page] %> de <%= pagination[:total_pages] %>
+      · <%= pagination[:total_count] %> en total
+    </span>
+    <div class="pagination-links">
+      <% if pagination[:page] > 1 %>
+        <%= link_to "← Anterior",
+              "#{request.path}?#{request.query_parameters.merge(page: pagination[:page] - 1).to_query}",
+              class: "btn btn-secondary btn-sm", rel: "prev" %>
       <% end %>
-
-      <% pagination[:total_pages].times do |i| %>
-        <% page_num = i + 1 %>
-        <% if page_num == pagination[:current_page] %>
-          <li class="page-item active"><span class="page-link"><%= page_num %></span></li>
-        <% else %>
-          <%= link_to page_num, url_for(page: page_num), class: "page-link" %>
-        <% end %>
+      <% if pagination[:page] < pagination[:total_pages] %>
+        <%= link_to "Siguiente →",
+              "#{request.path}?#{request.query_parameters.merge(page: pagination[:page] + 1).to_query}",
+              class: "btn btn-secondary btn-sm", rel: "next" %>
       <% end %>
-
-      <% if pagination[:next_page] %>
-        <%= link_to "Siguiente", url_for(page: pagination[:next_page]), class: "page-link" %>
-      <% else %>
-        <span class="page-link disabled">Siguiente</span>
-      <% end %>
-    </ul>
+    </div>
   </nav>
 <% end %>

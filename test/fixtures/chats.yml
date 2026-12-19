@@ -2,8 +2,8 @@
 
 one:
   user: one
-  title: MyString
+  title: Chat para pruebas de parser
 
 two:
   user: two
-  title: MyString
+  title: Segundo chat de pruebas

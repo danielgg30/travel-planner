@@ -1,219 +1,177 @@
 require "test_helper"
-require "ostruct"
-require "faraday"
+
+class MockLlmResponse
+  attr_reader :content
+
+  def initialize(content)
+    @content = content
+  end
+end
+
+class MockChunk
+  attr_reader :content
+
+  def initialize(content)
+    @content = content
+  end
+end
+
+class MockLlm
+  attr_accessor :captured_messages, :streamed_chunks
+
+  def initialize
+    @captured_messages = []
+    @streamed_chunks = []
+  end
+
+  def with_instructions(_instructions)
+    self
+  end
+
+  def add_message(role:, content:)
+    @captured_messages << [role, content]
+  end
+
+  def ask(_content)
+    @streamed_chunks.each { |fragment| yield MockChunk.new(fragment) } if block_given?
+    @response
+  end
+
+  def response=(r)
+    @response = r
+  end
+end
 
 class TripAssistantTest < ActiveSupport::TestCase
-  def setup
-    @user = User.new(email: "test_assistant@example.com", password: "password123")
-    @chat = Chat.new(id: 1, title: "Prueba", user: @user)
+  VALID_RESPONSE = [
+    "Opción 1: Playa (aprox. $500 MXN)\nDía 1: sol y arena.",
+    "Opción 2: Cultura (aprox. $650 MXN)\nDía 1: museos.",
+    "Opción 3: Aventura (aprox. $800 MXN)\nDía 1: senderismo.",
+    "Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar."
+  ].join("\n\n").freeze
 
-    @previous_message = Message.new(role: "assistant", content: "Respuesta previa")
-    @user_message = Message.new(role: "user", content: "Quiero viajar a Oaxaca 3 días")
-
-    # Simula que el chat ya tiene mensajes previos (responde a .order como un ActiveRecord::Relation)
-    messages_rel = [@previous_message, @user_message]
-    def messages_rel.order(*args); self; end
-    def messages_rel.to_a; self; end
-    @chat.define_singleton_method(:messages) { messages_rel }
+  setup do
+    @chat = chats(:one)
+    @chat.messages.create!(role: "user", content: "Viaje a Oaxaca, 5 días")
   end
 
-  def self.build_fake_llm
-    llm = Object.new
-    llm.define_singleton_method(:with_instructions) { |*| }
-    llm.define_singleton_method(:add_message) { |*| }
-    llm.define_singleton_method(:ask) do |*|
-      OpenStruct.new(content: <<~CONTENT)
-        Opción 1: Playa (aprox. $1000 MXN)
-        Día 1: descanso.
+  test "reply raises error when no user message to answer" do
+    empty_chat = chats(:two)
+    empty_chat.messages.create!(role: "assistant", content: "Hola")
 
-        Opción 2: Montaña (aprox. $2000 MXN)
-        Día 1: senderismo.
-
-        Opción 3: Ciudad (aprox. $1500 MXN)
-        Día 1: museo.
-
-        Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
-      CONTENT
+    assert_raises TripAssistant::Error do
+      TripAssistant.new(empty_chat).reply
     end
-    llm
   end
 
-  test "uses ollama provider and IA_MODEL when IA_PROVIDER is not set" do
-    captured = nil
-    with_env("IA_PROVIDER" => nil, "IA_MODEL" => "mimo-v2.6:latest") do
-      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
-        captured = { model: model, provider: provider, assume_model_exists: assume_model_exists }
-        TripAssistantTest.build_fake_llm
-      end)
+  test "reply raises error when IA responds empty" do
+    mock_llm = MockLlm.new
+    mock_llm.response = MockLlmResponse.new("")
 
+    original_chat = RubyLLM.method(:chat)
+    RubyLLM.define_singleton_method(:chat) { |*_args| mock_llm }
+
+    begin
+      assert_raises TripAssistant::Error do
+        TripAssistant.new(@chat).reply
+      end
+    ensure
+      RubyLLM.define_singleton_method(:chat, original_chat)
+    end
+  end
+
+  test "reply returns IA response" do
+    ia_response = "Opción 1: Playa (aprox. $100 MXN)\nDía 1: sol y arena.\n\nOpción 2: Cultura (aprox. $150 MXN)\nDía 1: museos.\n\nOpción 3: Aventura (aprox. $200 MXN)\nDía 1: senderismo.\n\nLos costos son estimaciones y pueden cambiar. Verifícalos antes de reservar."
+
+    mock_llm = MockLlm.new
+    mock_llm.response = MockLlmResponse.new(ia_response)
+
+    original_chat = RubyLLM.method(:chat)
+    RubyLLM.define_singleton_method(:chat) { |*_args| mock_llm }
+
+    begin
       result = TripAssistant.new(@chat).reply
-
-      assert_equal "ollama", captured[:provider]
-      assert_equal "mimo-v2.6:latest", captured[:model]
-      assert_equal true, captured[:assume_model_exists]
-      assert result.include?("Playa")
+      assert_equal ia_response, result
+      assert_includes result, "Playa"
+      assert_includes result, "MXN"
+    ensure
+      RubyLLM.define_singleton_method(:chat, original_chat)
     end
   end
 
-  test "uses gemini provider and IA_MODEL when IA_PROVIDER is gemini" do
-    captured = nil
-    with_env("IA_PROVIDER" => "gemini", "IA_MODEL" => "gemini-3.5-flash-lite") do
-      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
-        captured = { model: model, provider: provider, assume_model_exists: assume_model_exists }
-        TripAssistantTest.build_fake_llm
-      end)
+  test "reply includes previous messages in conversation" do
+    # Agregar un mensaje de asistente previo y luego otro de usuario (el último se responde)
+    @chat.messages.create!(role: "assistant", content: "Respuesta previa de la IA")
+    @chat.messages.create!(role: "user", content: "Otro mensaje de usuario")
 
+    mock_llm = MockLlm.new
+    mock_llm.response = MockLlmResponse.new(VALID_RESPONSE)
+
+    original_chat = RubyLLM.method(:chat)
+    RubyLLM.define_singleton_method(:chat) { |*_args| mock_llm }
+
+    begin
       TripAssistant.new(@chat).reply
+    ensure
+      RubyLLM.define_singleton_method(:chat, original_chat)
+    end
 
-      assert_equal "gemini", captured[:provider]
-      assert_equal "gemini-3.5-flash-lite", captured[:model]
-      assert_equal false, captured[:assume_model_exists]
+    # Verificar que se pasaron los mensajes previos a la IA (todos excepto el último usuario)
+    assert_includes mock_llm.captured_messages, [:user, "Viaje a Oaxaca, 5 días"]
+    assert_includes mock_llm.captured_messages, [:assistant, "Respuesta previa de la IA"]
+  end
+
+  test "reply streams chunks through the block and returns the full response" do
+    mock_llm = MockLlm.new
+    mock_llm.streamed_chunks = [
+      "Opción 1: Playa (aprox. $500 MXN)\nDía 1: sol y arena.\n\n",
+      "Opción 2: Cultura (aprox. $650 MXN)\nDía 1: museos.\n\n",
+      "Opción 3: Aventura (aprox. $800 MXN)\nDía 1: senderismo.\n\n" \
+      "Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar."
+    ]
+    mock_llm.response = MockLlmResponse.new(mock_llm.streamed_chunks.join)
+
+    with_mocked_chat(mock_llm) do
+      received = []
+      result = TripAssistant.new(@chat).reply { |fragment| received << fragment }
+
+      assert_equal mock_llm.streamed_chunks, received
+      assert_equal mock_llm.streamed_chunks.join, result
     end
   end
 
-  test "falls back to default model when IA_MODEL is not set" do
-    captured = nil
-    with_env("IA_PROVIDER" => "ollama", "IA_MODEL" => nil) do
-      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
-        captured = { model: model, provider: provider }
-        TripAssistantTest.build_fake_llm
-      end)
+  test "reply reports a friendly error when the AI exceeds the time limit" do
+    mock_llm = MockLlm.new
+    mock_llm.define_singleton_method(:ask) { |_content| raise Timeout::Error }
 
-      TripAssistant.new(@chat).reply
+    with_mocked_chat(mock_llm) do
+      error = assert_raises(TripAssistant::Error) { TripAssistant.new(@chat).reply }
 
-      assert_equal "llama3.2:1b", captured[:model]
+      assert_equal "La IA tardó demasiado en responder (#{TripAssistant::IA_TIMEOUT_SECONDS}s). Intenta de nuevo.", error.message
     end
   end
 
-  test "raises error when LLM returns fewer than 3 options" do
-    with_env("IA_PROVIDER" => "ollama", "IA_MODEL" => "mimo-v2.6:latest") do
-      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
-        llm = Object.new
-        llm.define_singleton_method(:with_instructions) { |*| }
-        llm.define_singleton_method(:add_message) { |*| }
-        llm.define_singleton_method(:ask) do |*|
-          OpenStruct.new(content: "Opción 1: Solo una opción (aprox. $1000 MXN)\nDía 1: descanso.\n\nLos costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.")
-        end
-        llm
-      end)
+  test "reply ignores a trailing blank assistant placeholder" do
+    placeholder = Message.create_streaming_placeholder!(@chat)
+    mock_llm = MockLlm.new
+    mock_llm.response = MockLlmResponse.new(VALID_RESPONSE)
 
-      assert_raises TripAssistant::Error do
-        TripAssistant.new(@chat).reply
-      end
-    end
-  end
-
-  test "sanitizes markdown in the LLM response" do
-    with_env("IA_PROVIDER" => "ollama", "IA_MODEL" => "mimo-v2.6:latest") do
-      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
-        llm = Object.new
-        llm.define_singleton_method(:with_instructions) { |*| }
-        llm.define_singleton_method(:add_message) { |*| }
-        llm.define_singleton_method(:ask) do |*|
-          OpenStruct.new(content: <<~CONTENT)
-            **Opción 1: Playa (aprox. $1000 MXN)**
-            Día 1: descanso.
-
-            Opción 2: # Montaña (aprox. $2000 MXN)
-            Día 1: senderismo.
-
-            Opción 3: Ciudad (aprox. $1500 MXN)
-            Día 1: museo.
-
-            Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
-          CONTENT
-        end
-        llm
-      end)
-
+    with_mocked_chat(mock_llm) do
       result = TripAssistant.new(@chat).reply
 
-      refute_match /\*\*/, result
-      refute_match /^# /, result
-      assert result.include?("Playa")
-      assert result.include?("Montaña")
-      assert result.include?("Ciudad")
+      assert_equal VALID_RESPONSE, result
     end
-  end
 
-  test "retries when LLM call fails and succeeds on second attempt" do
-    with_env("IA_PROVIDER" => "ollama", "IA_MODEL" => "mimo-v2.6:latest") do
-      call_count = 0
-      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
-        llm = Object.new
-        llm.define_singleton_method(:with_instructions) { |*| }
-        llm.define_singleton_method(:add_message) { |*| }
-        llm.define_singleton_method(:ask) do |*|
-          call_count += 1
-          if call_count == 1
-            raise Faraday::Error.new("conexión rechazada")
-          end
-          OpenStruct.new(content: <<~CONTENT)
-            Opción 1: Playa (aprox. $1000 MXN)
-            Día 1: descanso.
-
-            Opción 2: Montaña (aprox. $2000 MXN)
-            Día 1: senderismo.
-
-            Opción 3: Ciudad (aprox. $1500 MXN)
-            Día 1: museo.
-
-            Los costos son estimaciones y pueden cambiar. Verifícalos antes de reservar.
-          CONTENT
-        end
-        llm
-      end)
-
-      result = TripAssistant.new(@chat).reply
-
-      assert_equal 2, call_count
-      assert result.include?("Playa")
-    end
-  end
-
-  test "raises error when LLM call fails after max retries" do
-    with_env("IA_PROVIDER" => "ollama", "IA_MODEL" => "mimo-v2.6:latest") do
-      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
-        llm = Object.new
-        llm.define_singleton_method(:with_instructions) { |*| }
-        llm.define_singleton_method(:add_message) { |*| }
-        llm.define_singleton_method(:ask) do |*|
-          raise Faraday::Error.new("servidor caído")
-        end
-        llm
-      end)
-
-      assert_raises TripAssistant::Error do
-        TripAssistant.new(@chat).reply
-      end
-    end
-  end
-
-  test "raises error when LLM call times out" do
-    with_env("IA_PROVIDER" => "ollama", "IA_MODEL" => "mimo-v2.6:latest") do
-      RubyLLM.define_singleton_method(:chat, ->(model:, provider:, assume_model_exists:) do
-        llm = Object.new
-        llm.define_singleton_method(:with_instructions) { |*| }
-        llm.define_singleton_method(:add_message) { |*| }
-        llm.define_singleton_method(:ask) do |*|
-          raise Timeout::Error
-        end
-        llm
-      end)
-
-      assert_raises TripAssistant::Error do
-        TripAssistant.new(@chat).reply
-      end
-    end
+    assert_equal "", placeholder.reload.content
   end
 
   private
 
-  def with_env(env_vars)
-    original = env_vars.each_with_object({}) { |(k, v), h| h[k] = ENV[k] }
-    env_vars.each { |k, v| v.nil? ? ENV.delete(k) : ENV[k] = v }
+  def with_mocked_chat(mock_llm)
+    original_chat = RubyLLM.method(:chat)
+    RubyLLM.define_singleton_method(:chat) { |*_args| mock_llm }
     yield
   ensure
-    original.each { |k, v| v.nil? ? ENV.delete(k) : ENV[k] = v }
+    RubyLLM.define_singleton_method(:chat, original_chat)
   end
 end

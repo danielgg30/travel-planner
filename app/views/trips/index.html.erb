@@ -1,38 +1,56 @@
-<section class="page py-4 py-md-5">
-  <div class="container px-3 px-md-4">
-    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-start align-md-center mb-4">
-      <div class="mb-2 mb-md-0">
-        <h1 class="h3 mb-0">Mis viajes</h1>
-        <p class="hint text-muted mb-0">Los costos son estimaciones. Verifícalos antes de reservar.</p>
+<% content_for :title, "Mis viajes — Travel Planner IA" %>
+
+<section class="page">
+  <div class="site-container">
+    <div class="page-header">
+      <div>
+        <span class="eyebrow"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i> Tu colección</span>
+        <h1>Mis viajes</h1>
+        <p>Los costos son estimaciones. Verifícalos antes de reservar.</p>
       </div>
-      <%= link_to "Nuevo viaje", new_chat_path, class: "btn btn-primary" %>
+      <%= link_to new_chat_path, class: "btn btn-primary" do %>
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo viaje
+      <% end %>
     </div>
 
     <% if @trips.any? %>
-      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      <div class="trips-grid">
         <% @trips.each do |trip| %>
-          <div class="col">
-            <article class="card trip-card h-100 shadow-sm">
-              <div class="card-body">
-                <h2 class="card-title h5"><%= trip.title %></h2>
-                <p class="muted text-muted mb-3"><%= trip.destination %></p>
-                <div class="trip-meta d-flex justify-content-between align-items-center">
-                  <span class="trip-cost badge bg-primary"><%= trip_cost(trip) %></span>
-                  <%= link_to "Ver detalle", trip_path(trip), class: "btn btn-outline-secondary btn-sm" %>
-                </div>
-              </div>
-            </article>
-          </div>
+          <article class="card trip-card">
+            <div class="trip-cover">
+              <%= responsive_image trip_cover_slug(trip), alt: "Vista de #{trip.destination}", sizes: "(max-width: 640px) 92vw, (max-width: 1040px) 45vw, 30vw" %>
+              <span class="trip-cover-tag"><%= trip.destination %></span>
+            </div>
+
+            <div class="trip-card-body">
+              <h2><%= trip.title %></h2>
+              <p class="trip-card-destination"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= trip.destination %></p>
+              <p class="trip-card-cost"><i class="fa-solid fa-wallet" aria-hidden="true"></i> <%= trip_cost(trip) %></p>
+            </div>
+
+            <div class="trip-card-footer">
+              <%= link_to trip_path(trip), class: "btn btn-secondary btn-sm" do %>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Ver detalle
+              <% end %>
+              <%= button_to trip_path(trip), method: :delete,
+                    form: { data: { turbo_confirm: "¿Eliminar este viaje? No se puede deshacer." } },
+                    class: "btn btn-outline-danger btn-sm" do %>
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar
+              <% end %>
+            </div>
+          </article>
         <% end %>
       </div>
+      <%= render "shared/pagination", pagination: @pagination %>
     <% else %>
-      <div class="card empty text-center p-4 p-md-5 shadow-sm">
+      <div class="card empty">
+        <span class="empty-icon"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i></span>
         <h2>Aún no has guardado viajes</h2>
-        <p class="muted text-muted">Pídele opciones a la IA y guarda la que más te guste.</p>
-        <%= link_to "Planear un viaje", new_chat_path, class: "btn btn-primary w-100 w-md-auto mt-3" %>
+        <p>Pídele opciones a la IA y guarda la que más te guste.</p>
+        <%= link_to new_chat_path, class: "btn btn-primary" do %>
+          <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Planear un viaje
+        <% end %>
       </div>
     <% end %>
-
-    <%= render "shared/pagination", pagination: @trips_pagination %>
   </div>
 </section>
