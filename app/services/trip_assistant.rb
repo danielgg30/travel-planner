@@ -14,9 +14,11 @@ class TripAssistant
             raise Error, "IA_PROVIDER no válido: #{PROVIDER.inspect}. Usa 'ollama' o 'gemini'."
           end.freeze
 
-  # Tiempo máximo (segundos) que el worker espera por una respuesta de la IA.
-  # Evita que un worker de Solid Queue quede bloqueado indefinidamente.
-  IA_TIMEOUT_SECONDS = 60
+  # Tiempo máximo (segundos) que el worker espera por una respuesta completa.
+  # El modelo local puede tardar más de un minuto en generar tres opciones
+  # completas; el límite anterior de 60 s cortaba respuestas que seguían
+  # llegando por streaming. Se mantiene un tope para no bloquear al worker.
+  IA_TIMEOUT_SECONDS = 300
 
   SYSTEM_PROMPT = <<~PROMPT
     Eres Travel Planner IA, un asistente que ayuda a planear viajes.

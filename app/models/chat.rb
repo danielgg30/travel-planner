@@ -1,6 +1,8 @@
 class Chat < ApplicationRecord
   AI_STATUSES = %w[idle pending failed].freeze
-  AI_PENDING_TIMEOUT = 2.minutes
+  # Debe ser mayor que TripAssistant::IA_TIMEOUT_SECONDS para no mostrar un
+  # error de "respuesta vencida" mientras el job todavía está transmitiendo.
+  AI_PENDING_TIMEOUT = 6.minutes
 
   DEFAULT_AI_ERROR = "No se pudo generar la respuesta de la IA. Intenta de nuevo."
   STALE_AI_ERROR = "La IA no respondió a tiempo. Intenta de nuevo."

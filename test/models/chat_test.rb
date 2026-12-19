@@ -29,17 +29,21 @@ class ChatTest < ActiveSupport::TestCase
     chat.update!(ai_status: "pending", ai_requested_at: Time.current)
     assert chat.ai_pending?
 
-    chat.update!(ai_requested_at: 3.minutes.ago)
+    chat.update!(ai_requested_at: (Chat::AI_PENDING_TIMEOUT + 1.minute).ago)
     refute chat.ai_pending?
   end
 
   test "a stale pending request is treated as failed" do
     chat = chats(:one)
-    chat.update!(ai_status: "pending", ai_requested_at: 3.minutes.ago)
+    chat.update!(ai_status: "pending", ai_requested_at: (Chat::AI_PENDING_TIMEOUT + 1.minute).ago)
 
     assert chat.ai_pending_stale?
     assert chat.ai_failed?
     assert_equal Chat::STALE_AI_ERROR, chat.ai_error_message
+  end
+
+  test "the pending window is longer than the AI response timeout" do
+    assert_operator Chat::AI_PENDING_TIMEOUT.to_i, :>, TripAssistant::IA_TIMEOUT_SECONDS
   end
 
   test "a failed chat exposes its error" do

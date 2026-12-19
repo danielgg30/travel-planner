@@ -128,6 +128,17 @@ class TripAssistantTest < ActiveSupport::TestCase
     end
   end
 
+  test "reply reports a friendly error when the AI exceeds the time limit" do
+    mock_llm = MockLlm.new
+    mock_llm.define_singleton_method(:ask) { |_content| raise Timeout::Error }
+
+    with_mocked_chat(mock_llm) do
+      error = assert_raises(TripAssistant::Error) { TripAssistant.new(@chat).reply }
+
+      assert_equal "La IA tardó demasiado en responder (#{TripAssistant::IA_TIMEOUT_SECONDS}s). Intenta de nuevo.", error.message
+    end
+  end
+
   test "reply ignores a trailing blank assistant placeholder" do
     placeholder = Message.create_streaming_placeholder!(@chat)
     mock_llm = MockLlm.new

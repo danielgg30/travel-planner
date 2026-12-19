@@ -125,7 +125,7 @@ class ChatsControllerTest < ActionDispatch::IntegrationTest
 
   test "should show retry for a stale pending response" do
     chat = chats(:one)
-    chat.update!(ai_status: "pending", ai_requested_at: 3.minutes.ago)
+    chat.update!(ai_status: "pending", ai_requested_at: (Chat::AI_PENDING_TIMEOUT + 1.minute).ago)
 
     get chat_path(chat)
 

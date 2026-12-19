@@ -32,7 +32,7 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should allow a new message when a pending response is stale" do
-    @chat.update!(ai_status: "pending", ai_requested_at: 3.minutes.ago)
+    @chat.update!(ai_status: "pending", ai_requested_at: (Chat::AI_PENDING_TIMEOUT + 1.minute).ago)
 
     assert_difference "Message.where(role: 'user').count", 1 do
       post chat_messages_path(@chat), params: { message: { content: "Intento de nuevo" } }
